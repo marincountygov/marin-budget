@@ -41,11 +41,21 @@ function shell(title, description, crumbs, body, up = '') {
 }
 
 // What the data on a tab is, said at the top of the tab: the document it comes from, that it is static (read from
-// that document once, not live), and when these pages were built. `items`: [{ label, url, edition }]; `how`: what it was read from.
-const BUILT = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', month: 'long', day: 'numeric', year: 'numeric' }).format(new Date());
-function dataStrip(items, how = 'the book') {
+// that document once, not live), and when these pages were built. `items`: [{ label, url, edition }]; `how`: what it was read from;
+// `built`: the date, given by writeDated.
+const TODAY = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', month: 'long', day: 'numeric', year: 'numeric' }).format(new Date());
+function dataStrip(items, how, built) {
   const one = (i) => `${i.url ? `<a href="${esc(i.url)}">${esc(i.label)}</a>` : esc(i.label)}${i.edition ? `, ${esc(i.edition)}` : ''}`;
-  return `<p class="data-strip app-help-text"><strong>Data:</strong> ${items.map(one).join('; ')}. Static, read from ${esc(how)}, not live. Pages built ${BUILT}.</p>`;
+  return `<p class="data-strip app-help-text"><strong>Data:</strong> ${items.map(one).join('; ')}. Static, read from ${esc(how)}, not live. Pages built ${built}.</p>`;
 }
 
-module.exports = { tabNav, ICON, FAVICON, shell, esc, dataStrip, CSS_STAMP };
+// Writes a file that carries that date. `render(date)` returns the file's text. The date already in the file stays when
+// nothing else in it would change, so a rebuild on a later day changes nothing (Data sync runs every hour).
+function writeDated(file, render) {
+  const old = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+  const was = (old.match(/Pages built ([A-Z][a-z]+ \d{1,2}, \d{4})\./) || [])[1];
+  if (was && render(was) === old) return;
+  fs.writeFileSync(file, render(TODAY));
+}
+
+module.exports = { tabNav, ICON, FAVICON, shell, esc, dataStrip, writeDated, CSS_STAMP };
