@@ -250,14 +250,14 @@ depts.forEach((d, i) => {
 });
 
 const crumbs = [['Marin Budget', '../../index.html'], ['Budget and spending', null]];
-const strip = dataStrip([{ label: 'County financial system budget export', edition: `exported ${index.source.exportDate}` }], 'the export');
+const strip = (date) => dataStrip([{ label: 'County financial system budget export', edition: `exported ${index.source.exportDate}` }], 'the export', date);
 fs.writeFileSync(path.join(OUT, 'index.html'), shell('Budget and spending', 'Budget, spending, revenue and Net County cost by department, from the County of Marin financial system.', crumbs,
   `<h1 class="visually-hidden">Budget and spending</h1>${tool}` + jsonBlock(null, '../../shared/page-data.js', [{ id: 'table', rows: csv }]) + toolScripts('../../') +
   `<script src="../accounting.js?v=${stampOf('budget/accounting.js')}"></script>`, '../'));
 
 // ---- what the Data page says about it ----
 const bits = (list) => list.map((x) => `<li>${x}</li>`).join('');
-writeSection('budget-accounting', 'Budget and spending', `<section class="section" aria-labelledby="source"><h2 id="source">Source</h2>${strip}<ul>${bits([
+writeSection('budget-accounting', 'Budget and spending', (date) => `<section class="section" aria-labelledby="source"><h2 id="source">Source</h2>${strip(date)}<ul>${bits([
   `County financial system budget export, ${esc(index.source.file)}, exported ${esc(index.source.exportDate)}`,
   'Names and structure: the County chart of accounts (COA Object List and COA Org with Long Account Mapping), with shorthand written out where the County has approved it',
   'Service areas: the County list of departments in each service area',
