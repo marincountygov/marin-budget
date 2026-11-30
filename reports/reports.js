@@ -183,7 +183,8 @@
     report = opened || makeReport();
     if (!report) { previewEl.innerHTML = '<p class="app-empty">Add a section.</p>'; $("csv-report").textContent = "[]"; return; }
     const html = R.renderHtml(report); // every value is escaped by the renderer
-    previewEl.innerHTML = html;
+    // The content policy blocks inline styles, which only pasted copies need; reports/styles.css styles the preview.
+    previewEl.innerHTML = html.replace(/ style="[^"]*"/g, "");
     $("csv-report").textContent = JSON.stringify(R.csvRows(report));
     if (bar) bar.dataset.fileName = fileName(report);
   }
