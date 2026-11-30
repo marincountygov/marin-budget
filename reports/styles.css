@@ -1,4 +1,4 @@
-@import url("../budget/styles.css?v=45a49321");
+@import url("../budget/styles.css?v=1b290d03");
 
 .reports-page > * + * {
   margin-top: 1.5rem;
@@ -116,4 +116,19 @@
 
 .report-open .action-button {
   margin: 0;
+}
+
+/* The preview's number columns and chart pictures. Copies and downloads carry the same styles inline. */
+#report-preview td,
+#report-preview thead th:not(:first-child) {
+  text-align: right;
+}
+
+#report-preview figure {
+  margin: 1rem 0;
+}
+
+#report-preview figure img {
+  max-width: 100%;
+  height: auto;
 }

@@ -26,3 +26,5 @@ node scripts/build-dashboard.js
 for dir in budget budget/fy2025-26 budget/accounting budget/accounting/departments budget/funds capital capital/projects contracts contracts/vendors contracts/c reports data; do [[ -d "$dir" ]] && cp marin.yml "$dir/marin.yml"; done
 # The imports of every stylesheet carry the stamp, so a changed style is read at once.
 node scripts/stamp-css.js
+# Every page carries the content and referrer policy from security.json.
+python3 scripts/sync-security-meta.py --write
