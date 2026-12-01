@@ -57,7 +57,7 @@
   // ---- The report: plain data, drawn as a document ----------------------------------------------------------------
   // { schema: '1.0', title, prepared: 'YYYY-MM-DD' or '', filters, sections: [{ type: 'table', title, head, rows, values? }],
   //   sources: [{ label, url }] }. Everything shown, copied or saved is made from this one object. The model is written up in
-  // marin-app-shell/docs/reports-plan.md so other apps can use the same core.
+  // marin-app-shell/plans/REPORTS-PLAN.md so other apps can use the same core.
   const SCHEMA = '1.0';
   const MAX = { title: 200, text: 300, columns: 12, rows: 500, sections: 10, sources: 10, json: 4000000, chartLabels: 30, chartSeries: 4, image: 400000 };
   const IMAGE = /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/;
