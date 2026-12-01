@@ -51,7 +51,7 @@ const fundCsvs = [{ id: 'table', label: 'funds', rows: [['Fund code', 'Fund', 'D
 const fundsSource = `<section class="section" aria-labelledby="source"><h2 id="source">Source</h2><ul>${book ? `<li>${esc(book.title)}</li>` : ''}<li><a href="./data/funds.jsonld">Fund data (JSON-LD)</a></li></ul>${book ? `<p class="app-help-text">${esc(book.note)}</p>` : ''}</section>`;
 const fundsPage = shell('Funds', 'The funds the County of Marin accounts for.', [['Marin Budget', '../index.html'], ['Budget', './index.html'], ['Funds', null]],
   `<article class="content"><h1 class="doc-title">Funds</h1>${actions('budget-funds', 'article.content', true, fundCsvs)}` +
-  `<ul class="search-results-list" aria-label="Funds">${funds.map(fundCard).join('')}</ul>` +
+  `<h2 class="visually-hidden">Fund list</h2><ul class="search-results-list" aria-label="Funds">${funds.map(fundCard).join('')}</ul>` +
   fundsSource + jsonBlock(funds, '../shared/page-data.js', fundCsvs) + '</article>');
 
 
