@@ -1,4 +1,4 @@
-@import url("../vendor/marinos/marinos.css?v=1b290d03");
+@import url("../vendor/marinos/marinos.css?v=0e1aa7e3");
 
 .org-facts {
   display: grid;
@@ -279,8 +279,12 @@ button.app-badge[data-badge-facet] {
 }
 
 /* The login screen (shared/gate.js): while it shows, nothing else on the page does. */
-html[data-locked] body > *:not(.gate) {
+html[data-locked] body > *:not(.gate-main) {
   display: none !important;
+}
+
+.gate-main {
+  padding: 0;
 }
 
 .gate {
@@ -538,6 +542,7 @@ button.app-status[data-badge-facet] {
 }
 
 /* The title of a chart card is the title of every card: 1.25rem and bold. */
+.docs-grid > .app-card > h2,
 .app-card > h3 {
   margin: 0 0 0.5rem;
   font-size: 1.25rem;

@@ -58,7 +58,7 @@ const sortGroup = `<div class="action-group" role="group" aria-label="Sort" id="
   sortButton('za', 'Name, Z to A', '<path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M15 4h5l-5 6h5"/><path d="M15 20v-3.5a2.5 2.5 0 0 1 5 0V20"/><path d="M20 18h-5"/>', false) + `</div>`;
 const longDate = (iso) => (iso ? new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '');
 const tool = `<h1 class="visually-hidden">Contracts</h1>` +
-  `<div class="search-layout">${filterColumn('contracts')}<div class="search-results"><div id="view-tab-row" class="tab-list"><div role="tablist" aria-label="List" id="view-tabs">` +
+  `<div class="search-layout">${filterColumn('contracts')}<div class="search-results"><h2 class="visually-hidden">Results</h2><div id="view-tab-row" class="tab-list"><div role="tablist" aria-label="List" id="view-tabs">` +
   `<button type="button" role="tab" aria-selected="true" data-view="contracts" class="tab-button">Contracts</button><button type="button" role="tab" aria-selected="false" data-view="vendors" class="tab-button">Vendors</button></div>` +
   `<button type="button" id="stats-toggle" class="tab-button" aria-pressed="false">Stats</button></div>` +
   `<div class="mm-results-summary"><p class="app-help-text" id="active-filters" data-filter-results tabindex="-1">Loading contracts&hellip;</p></div>` +

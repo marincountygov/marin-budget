@@ -25,7 +25,11 @@
       '<input type="password" id="gate-password" name="password" autocomplete="current-password" required aria-describedby="gate-error">' +
       '<p id="gate-error" class="gate__error" role="alert" hidden>Incorrect password.</p>' +
       '<button type="submit" class="gate__button">Log in</button>';
-    document.body.append(form);
+    // The rest of the page, its own main included, is hidden, so the form is the page's main content.
+    const main = document.createElement("main");
+    main.className = "gate-main";
+    main.append(form);
+    document.body.append(main);
     const input = form.querySelector("input");
     const error = form.querySelector("#gate-error");
     input.focus();
