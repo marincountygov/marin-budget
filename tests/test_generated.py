@@ -71,7 +71,7 @@ class PageTests(unittest.TestCase):
             self.assertIn('<marin-app-header app-name="Marin Budget"', text, rel)
             self.assertIn('<marin-app-info app-name="Marin Budget" repo="marin-budget"', text, rel)
             self.assertIn('<marin-app-footer app-name="Marin Budget"></marin-app-footer>', text, rel)
-            self.assertIn("<marin-app-feedback></marin-app-feedback>", text, rel)
+            self.assertNotIn("marin-app-feedback", text, rel)
             self.assertNotIn('class="site-header"', text, rel)
             # No page defines the ids the shell's own sections use.
             for taken in ("about", "security", "accessibility", "updates", "app-nav"):
