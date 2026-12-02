@@ -8,11 +8,11 @@ Marin Budget is the County of Marin budget and Capital Improvement Plan. It open
 - `budget/`: the Budget (FY 2026-28 book), its service areas, departments, funds and the Compare tab of the Budget tool (pick two to four departments: charts and a table, picks in the address as `?tab=compare&compare=sheriff,probation`), and `budget/fy2025-26/`, the FY 2025-26 Final Budget — see "Budget" below
 - `capital/`: the Capital improvement plan, its projects and a page for each project — see "Capital improvement plan" below
 - `data/`: `organizations.jsonld` and `programs.jsonld`, copied from marin-data, for names and links
-- `shared/`: scripts and styles shared by the pages (`page-data.js`, `app-home.js`, `styles.css`)
+- `shared/`: scripts and styles shared by the pages (`page-data.js`, `styles.css`)
 - `scripts/`: the page generators and `check.sh`
 - `vendor/`: the installed MarinOS App Shell (`vendor/marinos/`), its fonts, icons and Chart.js
 
-Every page uses the MarinOS app shell (`marin-app-header`, `marin-app-info` with About, Security, Accessibility and Updates, `marin-app-footer`), written by `scripts/budget-shell.js`; `shared/app-home.js` points the header title at the app's home page from any folder. The tabs of every page are Dashboard, Budget and Capital improvement plan. Pages for organizations, service areas and programs are in [Marin Pulse](https://marincountygov.github.io/marin-pulse/); links to them are absolute, and the Budget tab on those pages reads the same data from marin-data.
+Every page uses the MarinOS app shell (`marin-app-header`, `marin-app-info` with About, Security, Accessibility and Updates, `marin-app-footer`), written by `scripts/budget-shell.js`; `data-app-root` on the body points the app name at the app's home page from any folder. The tabs of every page are Dashboard, Budget and Capital improvement plan. Pages for organizations, service areas and programs are in [Marin Pulse](https://marincountygov.github.io/marin-pulse/); links to them are absolute, and the Budget tab on those pages reads the same data from marin-data.
 
 ## Data
 
