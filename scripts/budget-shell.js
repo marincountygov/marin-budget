@@ -25,7 +25,7 @@ function tabNav(crumbs) {
 }
 
 // Every page uses the MarinOS app shell: header, About / Security / Accessibility / Updates, footer and feedback, as in
-// Marin Mentions. The tabs are in the page; there is no breadcrumb (`crumbs` only says which tab is current). `up` is 'root' for the home page, else '' for a page one
+// Marin Mentions. The tabs are in the page (`crumbs` only says which tab is current). `up` is 'root' for the home page, else '' for a page one
 // folder down and '../' for two.
 const DESCRIPTION = 'County of Marin budget, Capital Improvement Plan and contracts.';
 const ABOUT = '<p>Marin Budget shows the County of Marin budget and its Capital Improvement Plan. The figures come from the County\'s budget books and the Capital Improvement Plan book, read by Marin Data, and every page cites the book pages it comes from.</p>';
