@@ -37,7 +37,7 @@ function shell(title, description, crumbs, body, up = '') {
     `<marin-app-header app-name="Marin Budget" app-description="${esc(DESCRIPTION)}"><template data-icon><svg viewBox="0 0 24 24">${ICON}</svg></template></marin-app-header>${banner}` +
     `<main id="main" class="page" tabindex="-1"><div id="app-status-message" class="visually-hidden" role="status" aria-live="polite"></div>${body.includes('data-tab-section=') ? tabNav(crumbs) + body : `<div id="start" data-tab-section="start">${tabNav(crumbs)}${body}</div>`}` +
     `<marin-app-info app-name="Marin Budget" repo="marin-budget" security-src="${root}security.json"><template data-about>${ABOUT}</template></marin-app-info></main>` +
-    `<marin-app-footer app-name="Marin Budget"></marin-app-footer><marin-app-feedback></marin-app-feedback></body></html>\n`;
+    `<marin-app-footer app-name="Marin Budget"></marin-app-footer></body></html>\n`;
 }
 
 // What the data on a tab is, said at the top of the tab: the document it comes from, that it is static (read from
