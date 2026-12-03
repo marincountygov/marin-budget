@@ -30,7 +30,8 @@ class PageTests(unittest.TestCase):
             text = page.read_text(encoding="utf-8")
             rel = page.relative_to(ROOT)
             self.assertIn('<html lang="en">', text, rel)
-            self.assertRegex(text, r"<title>[^<]+ \| Marin Budget</title>", rel)
+            # The home page is "Marin Budget | Marin County"; every other page is "{page} | Marin Budget".
+            self.assertRegex(text, r"<title>Marin Budget \| Marin County</title>" if str(rel) == "index.html" else r"<title>[^<]+ \| Marin Budget</title>", rel)
             self.assertEqual(len(re.findall(r"<h1[ >]", text)), 1, rel)
 
     def test_local_links_and_files_exist(self):
