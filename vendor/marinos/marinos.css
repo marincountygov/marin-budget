@@ -2341,6 +2341,7 @@ mark.search-hit {
   .toc,
   .doc-actions,
   marin-actions,
+  marin-sort,
   .action-toolbar,
   .action-copy-box,
   .heading-anchor,
@@ -2712,7 +2713,7 @@ mark.search-hit {
   stroke-linejoin: round;
 }
 
-/* Marin App Shell 2.21.2: component integration only.
+/* Marin App Shell 2.22.0: component integration only.
    General visual rules come from the locked, unmodified Marin UI input. */
 marin-os-banner,
 marin-app-header,
@@ -3395,6 +3396,16 @@ marin-actions {
 }
 
 marin-actions:not(:has(> .action-group)) {
+  display: none;
+}
+
+/* <marin-sort>: the Sort group of a list's toolbar. Its group sits in the toolbar's row as the first cluster; the words
+   it says on a change are for screen readers only. See "Sort" in docs/components.md. */
+marin-sort {
+  display: contents;
+}
+
+marin-sort[hidden] {
   display: none;
 }
 

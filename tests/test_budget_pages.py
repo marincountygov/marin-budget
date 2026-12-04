@@ -58,7 +58,7 @@ class BudgetPageTests(unittest.TestCase):
         self.assertEqual([g["id"] for g in filters["groups"]], ["category", "subcategory", "status", "year", "size", "gap"])
         self.assertIn('data-filter-column="filters.json"', tool)
         self.assertNotIn("search-sidebar", tool)
-        for needle in ('id="active-filters" data-filter-results', 'id="selection-kpis"', 'id="selection-kpis"', 'data-view="table"', 'data-sort="cost"', 'src="projects.js?v='):
+        for needle in ('id="active-filters" data-filter-results', 'id="selection-kpis"', 'id="selection-kpis"', 'data-view="table"', '<marin-sort id="sort-group"></marin-sort>', 'src="projects.js?v='):
             self.assertIn(needle, tool)
         # The landing page shows the book's all-categories total.
         all_total = next(c for c in data["categoryTotals"] if c["label"] == "All Project Categories Total")["total"]
@@ -282,7 +282,9 @@ class AccountingPageTests(unittest.TestCase):
         # Two layouts: the summary, and one table of every account with all its fields.
         self.assertIn('id="dept-tab-summary"', page)
         script = (ROOT / "budget/department.js").read_text(encoding="utf-8")
-        self.assertIn('class="sort-button"', script)
+        self.assertIn('class="sort-button" data-sort-key=', script)
+        self.assertIn("marinSortTable(panelTable, { reset: true })", script)
+        self.assertNotIn("aria-sort\", ", script)
         self.assertIn("data-select-column", script)
         self.assertIn("data-select-row", script)
         self.assertIn("event.shiftKey", script)

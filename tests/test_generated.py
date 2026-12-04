@@ -346,8 +346,9 @@ class PageTests(unittest.TestCase):
             names = re.findall(r'<li class="app-card mm-card" [^>]*data-name="([^"]*)"', text)
             self.assertGreater(len(names), 10, rel)
             self.assertEqual(names, sorted(names), rel)
-            self.assertIn('aria-label="Name, A to Z"', text)
-            self.assertRegex(text, r'data-sort="name"[^>]*aria-pressed="true"', rel)
+            # The shell draws Sort (<marin-sort>); the page opens on Name, A to Z.
+            self.assertIn('<marin-sort id="sort-group" field="Amount" default="az"></marin-sort>', text, rel)
+            self.assertNotIn('aria-label="Sort"', text, rel)
             # The whole-book overview is wrapped so the script can hide it when a filter is chosen.
             self.assertIn('<div id="stats-overview" data-whole-only>', text, rel)
         rows = re.findall(r'<tr><th scope="row"><a href="[^"]+">([^<]+)</a></th>', (ROOT / "budget/departments.html").read_text(encoding="utf-8"))

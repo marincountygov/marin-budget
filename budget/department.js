@@ -491,7 +491,7 @@
         const letter = (i) => { let s = ""; let n = i; do { s = String.fromCharCode(65 + (n % 26)) + s; n = Math.floor(n / 26) - 1; } while (n >= 0); return s; };
         // As in a spreadsheet: the letters above the columns select a column, the numbers beside the rows select a row, the corner selects everything.
         panelTable.querySelector("thead").innerHTML = `<tr class="col-handles"><th class="corner" data-select="all" aria-label="Select all"></th>${head.map((h, i) => `<th class="col-handle${i >= 9 ? " drill-num" : ""}" data-select-column="${i}" aria-label="Select column ${letter(i)}, ${escapeHtml(h)}">${letter(i)}</th>`).join("")}</tr>` +
-          `<tr><th scope="col" class="row-handle"></th>${head.map((h, i) => `<th scope="col" aria-sort="none"${i >= 9 ? ' class="drill-num"' : ""}><button type="button" class="sort-button" data-sort-column="${i}">${escapeHtml(h)}</button></th>`).join("")}</tr>`;
+          `<tr><th scope="col" class="row-handle"></th>${head.map((h, i) => `<th scope="col" aria-sort="none"${i >= 9 ? ' class="drill-num"' : ""}><button type="button" class="sort-button" data-sort-key="${i}" data-sort-type="${i >= 9 ? "number" : "text"}">${escapeHtml(h)}</button></th>`).join("")}</tr>`;
         const lines = d.rows.map((row) => {
           const org = d.organizations[row[0]];
           const object = d.objects[row[1]];
@@ -571,26 +571,27 @@
           paintRows([...body.children].slice(before));
         };
         more();
-        // A column sorts when its heading is pressed (again for the other way); the rows are sorted here, not on the page, because only some of them are drawn.
+        // A column sorts when its heading is pressed (again for the other way). The shell marks the heading, keeps the order in the
+        // address and says it; the rows are sorted here, not on the page, because only some of them are drawn.
         const original = lines.slice();
-        let sortColumn = -1;
-        let sortDirection = "ascending";
-        panelTable.querySelector("thead").addEventListener("click", (event) => {
-          const button = event.target.closest("[data-sort-column]");
-          if (!button) return;
-          const column = Number(button.dataset.sortColumn);
-          sortDirection = sortColumn === column && sortDirection === "ascending" ? "descending" : "ascending";
-          sortColumn = column;
+        panelTable.marinSortLines = ({ key, direction }) => {
+          const column = Number(key);
           const numeric = column >= 9;
-          const sign = sortDirection === "ascending" ? 1 : -1;
+          const sign = direction === "ascending" ? 1 : -1;
           lines.splice(0, lines.length, ...original.slice().sort((a, b) => sign * (numeric ? (Number(a[column]) || 0) - (Number(b[column]) || 0) : String(a[column] == null ? "" : a[column]).localeCompare(String(b[column] == null ? "" : b[column]), undefined, { numeric: true, sensitivity: "base" }))));
-          panelTable.querySelectorAll("thead tr:last-child th").forEach((th, i) => th.setAttribute("aria-sort", i === column + 1 ? sortDirection : "none"));
           clearRowSelections();
           body.replaceChildren();
           shown = 0;
           scroller.scrollTop = 0;
           more();
-        });
+        };
+        if (!panelTable.dataset.sortListener) {
+          panelTable.dataset.sortListener = "true";
+          panelTable.addEventListener("marin-sort", (event) => panelTable.marinSortLines(event.detail));
+        }
+        const wireSort = () => window.marinSortTable(panelTable, { reset: true });
+        if (window.marinSortTable) wireSort();
+        else document.addEventListener("DOMContentLoaded", wireSort, { once: true });
         scroller.addEventListener("scroll", () => { if (shown < lines.length && scroller.scrollTop + scroller.clientHeight > scroller.scrollHeight - 400) more(); });
         // ---- what is selected, as in a spreadsheet ----
         // A selection is one or more ranges: { r1, r2, c1, c2 }, rows and columns counted in the table's order. A cell is a range of one; a row is every column of it;

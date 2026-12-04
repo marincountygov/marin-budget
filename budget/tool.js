@@ -183,12 +183,15 @@
   });
 
   // ---- sort and view ------------------------------------------------------------------------------------------
+  // The shell draws the Sort group (<marin-sort>), keeps it in the address and says the new order; this script sorts the
+  // cards and the table rows together, since the amount follows the chosen year.
   const SORTS = {
     book: (a, b) => a.dataset.order - b.dataset.order,
-    amount: (a, b) => (Number(b.dataset[`v${col}`]) || 0) - (Number(a.dataset[`v${col}`]) || 0) || a.dataset.order - b.dataset.order,
-    name: (a, b) => a.dataset.name.localeCompare(b.dataset.name, "en", { sensitivity: "base", numeric: true }),
+    high: (a, b) => (Number(b.dataset[`v${col}`]) || 0) - (Number(a.dataset[`v${col}`]) || 0) || a.dataset.order - b.dataset.order,
+    az: (a, b) => a.dataset.name.localeCompare(b.dataset.name, "en", { sensitivity: "base", numeric: true }),
   };
-  let sort = SORTS[params().get("sort")] ? params().get("sort") : "name";
+  const sortEl = window.marinSort(document.getElementById("sort-group"), { choices: [{ key: "book", label: "Book order", icon: "list-ordered" }, "high", "az"] });
+  let sort = sortEl.value;
   let view = params().get("view") === "table" ? "table" : "cards";
   const hasCompare = Boolean(document.getElementById("line-compare"));
   const PANELS = { stats: "line-stats", ...(hasCompare ? { compare: "line-compare" } : {}) };
@@ -199,8 +202,6 @@
       cardsEl.appendChild(card);
       tbody.appendChild(rows.get(card.dataset.line));
     });
-    press(document.getElementById("sort-group"), "data-sort", sort);
-    remember("sort", sort, "book");
     refreshOutput();
   };
   const listEl = document.getElementById("line-list");
@@ -227,10 +228,7 @@
   };
   Object.keys(PANELS).forEach((name) => { const t = document.getElementById(`${name}-toggle`); if (t) t.addEventListener("click", () => { tab = name; applyView(); }); });
   if (linesTab) linesTab.addEventListener("click", () => { tab = "lines"; applyView(); });
-  document.getElementById("sort-group").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-sort]");
-    if (b) { sort = b.dataset.sort; applySort(); }
-  });
+  sortEl.addEventListener("marin-sort", (e) => { sort = e.detail.key; applySort(); });
   document.getElementById("view-group").addEventListener("click", (e) => {
     const b = e.target.closest("[data-view]");
     if (b) { view = b.dataset.view; applyView(); }
@@ -403,7 +401,7 @@
   const renderPicker = () => {
     const list = document.getElementById("compare-list");
     const full = comparedLines().length >= cmp.max;
-    list.innerHTML = cards.slice().sort(SORTS.name).map((c) => {
+    list.innerHTML = cards.slice().sort(SORTS.az).map((c) => {
       const on = compared.includes(c.dataset.line);
       const label = c.dataset.title.replace(/&/g, "&amp;").replace(/</g, "&lt;");
       return `<li><label><input type="checkbox" value="${c.dataset.line}"${on ? " checked" : ""}${!on && full ? " disabled" : ""}> ${label}</label></li>`;
