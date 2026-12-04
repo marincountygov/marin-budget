@@ -49,13 +49,8 @@ const filters = {
 };
 fs.writeFileSync(path.join(OUT, 'filters.json'), JSON.stringify(filters, null, 2) + '\n');
 const card = (id, title) => `<div class="app-card"><h3>${title}</h3><div class="chart-box" id="stats-${id}-box"><canvas id="stats-${id}-chart" role="img" data-chart-title="${title}" aria-label="${title}"></canvas></div><div class="visually-hidden" id="stats-${id}-table"></div></div>`;
-// Sort sits in the toolbar as icon buttons, as in Marin Reach (Lucide: arrow-down-wide-narrow, arrow-up-narrow-wide, arrow-down-a-z, arrow-down-z-a).
-const sortButton = (key, label, paths, pressed) => `<button type="button" class="action-button" data-sort="${key}" aria-pressed="${pressed}" aria-label="${label}" title="${label}"><svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg></button>`;
-const sortGroup = `<div class="action-group" role="group" aria-label="Sort" id="sort-group">` +
-  sortButton('high', 'Value, high to low', '<path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M11 4h10"/><path d="M11 8h7"/><path d="M11 12h4"/>', true) +
-  sortButton('low', 'Value, low to high', '<path d="m3 8 4-4 4 4"/><path d="M7 4v16"/><path d="M11 12h4"/><path d="M11 16h7"/><path d="M11 20h10"/>', false) +
-  sortButton('az', 'Name, A to Z', '<path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M20 8h-5"/><path d="M15 10V6.5a2.5 2.5 0 0 1 5 0V10"/><path d="M15 14h5l-5 6h5"/>', false) +
-  sortButton('za', 'Name, Z to A', '<path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M15 4h5l-5 6h5"/><path d="M15 20v-3.5a2.5 2.5 0 0 1 5 0V20"/><path d="M20 18h-5"/>', false) + `</div>`;
+// Sort is the shell's <marin-sort>, first in the toolbar: it draws the buttons, keeps the order in the address and says it.
+const sortGroup = `<marin-sort id="sort-group" choices="high low az za" field="Value"></marin-sort>`;
 const longDate = (iso) => (iso ? new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '');
 const tool = `<h1 class="visually-hidden">Contracts</h1>` +
   `<div class="search-layout">${filterColumn('contracts')}<div class="search-results"><h2 class="visually-hidden">Results</h2><div id="view-tab-row" class="tab-list"><div role="tablist" aria-label="List" id="view-tabs">` +

@@ -52,13 +52,21 @@
   const chosen = (group) => column.filterState.groups[group.id] || [];
 
   // ---- sort and view ------------------------------------------------------------------------------------------
+  // The shell draws the Sort group (<marin-sort>), keeps it in the address and says the new order; this script sorts the
+  // cards and the table rows together.
   const SORTS = {
     book: (a, b) => a.dataset.order - b.dataset.order,
     cost: (a, b) => b.dataset.cost - a.dataset.cost || a.dataset.order - b.dataset.order,
     gap: (a, b) => b.dataset.needed - a.dataset.needed || a.dataset.order - b.dataset.order,
-    name: (a, b) => a.dataset.name.localeCompare(b.dataset.name),
+    az: (a, b) => a.dataset.name.localeCompare(b.dataset.name),
   };
-  let sort = SORTS[params().get("sort")] ? params().get("sort") : "book";
+  const sortEl = window.marinSort(document.getElementById("sort-group"), { choices: [
+    { key: "book", label: "Book order", icon: "list-ordered" },
+    { key: "cost", label: "Cost estimate, high to low", icon: "arrow-down-wide-narrow" },
+    { key: "gap", label: "Additional funds needed, high to low", icon: "arrow-down-wide-narrow" },
+    "az",
+  ] });
+  let sort = sortEl.value;
   let view = params().get("view") === "table" ? "table" : "cards";
   const PANELS = { stats: "project-stats" };
   let tab = PANELS[params().get("tab")] ? params().get("tab") : "projects";
@@ -68,8 +76,6 @@
       cardsEl.appendChild(card);
       tbody.appendChild(rows.get(card.dataset.project));
     });
-    press(document.getElementById("sort-group"), "data-sort", sort);
-    remember("sort", sort, "book");
     if (typeof refreshOutput === "function") refreshOutput();
   };
   const listEl = document.getElementById("project-list");
@@ -97,10 +103,7 @@
   };
   Object.keys(PANELS).forEach((name) => { const t = document.getElementById(`${name}-toggle`); if (t) t.addEventListener("click", () => { tab = name; applyView(); }); });
   if (projectsTab) projectsTab.addEventListener("click", () => { tab = "projects"; applyView(); });
-  document.getElementById("sort-group").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-sort]");
-    if (b) { sort = b.dataset.sort; applySort(); }
-  });
+  sortEl.addEventListener("marin-sort", (e) => { sort = e.detail.key; applySort(); });
   document.getElementById("view-group").addEventListener("click", (e) => {
     const b = e.target.closest("[data-view]");
     if (b) { view = b.dataset.view; applyView(); }

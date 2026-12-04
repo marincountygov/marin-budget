@@ -91,13 +91,21 @@ def main():
         # Budget tool: Name A to Z first, and the overview follows the filter.
         page.goto(base + "budget/?tab=stats")
         page.wait_for_selector("#stats-overview")
-        require(page.locator('[data-sort="name"]').get_attribute("aria-pressed") == "true", "opens on Name, A to Z")
+        page.wait_for_selector('#sort-group [data-sort="book"]', state="attached")
+        require(page.locator('#sort-group [data-sort]').evaluate_all("b => b.map(x => x.getAttribute('aria-label'))") == ["Book order", "Amount, high to low", "Name, A to Z"], "the shell draws Book order, Amount and Name")
+        require(page.locator('[data-sort="az"]').get_attribute("aria-pressed") == "true", "opens on Name, A to Z")
         require(page.locator("#stats-overview").is_visible(), "overview shows for the whole book")
         page.goto(base + "budget/?department=Health+and+Human+Services&tab=stats")
         page.wait_for_selector("#stats-overview", state="attached")
         require(not page.locator("#stats-overview").is_visible(), "overview hidden when a filter is chosen")
-        page.goto(base + "budget/?tab=stats&sort=amount")
-        require(page.locator('[data-sort="amount"]').get_attribute("aria-pressed") == "true", "shortcut sort")
+        page.goto(base + "budget/?sort=high")
+        page.wait_for_selector('#sort-group [data-sort="book"]', state="attached")
+        require(page.locator('[data-sort="high"]').get_attribute("aria-pressed") == "true", "shortcut sort")
+        page.click('#sort-group [data-sort="book"]')
+        orders = page.eval_on_selector_all("#line-cards > li", "els => els.map((e) => Number(e.dataset.order))")
+        require(orders == sorted(orders), "Book order sorts the cards by the book")
+        require("sort=book" in page.url, "the address keeps Book order")
+        require(page.locator("#sort-group .sort-status").text_content() == "Sorted by book order.", "Book order is said")
 
         # Compare tab of the Budget tool: from the address, and from cards picked on the Budget tab.
         page.goto(base + "budget/?tab=compare&compare=sheriff,probation")
@@ -136,6 +144,15 @@ def main():
         page.wait_for_selector("#project-cards li:not([hidden])")
         needed = page.eval_on_selector_all("#project-cards li:not([hidden])", "els => els.map((e) => Number(e.dataset.needed))")
         require(needed and needed == sorted(needed, reverse=True) and needed[0] > 0, "gap sort puts the largest gap first")
+        require(page.locator('#sort-group [data-sort="gap"]').get_attribute("aria-pressed") == "true", "the gap sort is pressed")
+
+        # Contracts: the shell's Sort group with the app's own sorting of its data.
+        page.goto(base + "contracts/")
+        page.wait_for_selector('#sort-group [data-sort="az"]')
+        page.wait_for_function("document.querySelectorAll('#contracts-results > *, #vendors-results > *').length > 2")
+        page.click('#sort-group [data-sort="az"]')
+        require("sort=az" in page.url, "Contracts keeps the sort in the address")
+        require(page.locator("#sort-group .sort-status").text_content() == "Sorted by name, A to Z.", "Contracts says the order")
 
         # Phone width
         page.set_viewport_size({"width": 390, "height": 800})

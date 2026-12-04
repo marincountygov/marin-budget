@@ -24,7 +24,6 @@
     { name: "year", all: "All years", of: (c) => String(c.year) },
   ];
 
-  const SORTS = ["high", "low", "az", "za"];
   const state = { sort: "high", view: "contracts", stats: false, shown: PAGE, charts: {} };
   const chosen = (facet) => column.filterState.groups[facet.name] || [];
   const searched = () => column.filterState.search.trim();
@@ -39,10 +38,9 @@
   const plural = (n, one, many) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 
   // ---- State and the address -------------------------------------------------------------------------
-  // The column keeps the search and the filters in the address; this script keeps the sort and the view there too.
+  // The column keeps the search and the filters in the address, and the Sort group (<marin-sort>) the sort; this script keeps the view.
   function readUrl() {
     const params = new URLSearchParams(window.location.search);
-    state.sort = SORTS.includes(params.get("sort")) ? params.get("sort") : "high";
     const view = params.get("view");
     state.view = view === "vendors" ? "vendors" : "contracts";
     state.stats = view === "stats";
@@ -50,9 +48,7 @@
 
   function writeUrl() {
     const params = new URLSearchParams(window.location.search);
-    params.delete("sort");
     params.delete("view");
-    if (state.sort !== "high") params.set("sort", state.sort);
     if (state.stats) params.set("view", "stats");
     else if (state.view === "vendors") params.set("view", "vendors");
     const next = params.toString();
@@ -88,7 +84,7 @@
   // ---- Lists -------------------------------------------------------------------------------------------
   // Sort: by value (the filtered total) or by name, in either direction.
   function sorter(name, value) {
-    // One of four orders chosen by its literal name; anything else (the sort comes from the address and from a button's data attribute) is the default.
+    // One of the Sort group's four orders; anything else is the default.
     let by;
     switch (state.sort) {
       case "low": by = (a, b) => value(a) - value(b); break;
@@ -234,7 +230,6 @@
       moreRow.hidden = lists.length <= state.shown;
       $("more-button").textContent = `Show more (${Math.min(PAGE, lists.length - state.shown)} of ${(lists.length - state.shown).toLocaleString("en-US")} left)`;
     }
-    document.querySelectorAll("[data-sort]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sort === state.sort)));
     $("sort-group").hidden = state.stats; // Stats has nothing to sort
     writeUrl();
     current = { vendors };
@@ -244,7 +239,6 @@
   // A backslash is escaped first, so a cell that ends in one (or holds "\|") cannot undo the escape of the pipe after it and split the row.
   const mdCell = (v) => String(v).replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\s+/g, " ");
   const htmlCell = (v) => escapeHtml(v);
-  const SORT_LABEL = { high: "value, high to low", low: "value, low to high", az: "name, A to Z", za: "name, Z to A" };
 
   function filterLines() {
     const lines = FACETS.filter((f) => chosen(f).length).map((f) => `${f.name[0].toUpperCase()}${f.name.slice(1)}: ${chosen(f).join(", ")}`);
@@ -272,7 +266,7 @@
 
   function formats() {
     const t = tables();
-    const intro = `${filterLines()}. Sorted by ${SORT_LABEL[state.sort]}. ${t.count}.`;
+    const intro = `${filterLines()}. Sorted by ${$("sort-group").labelOf(state.sort).replace(/^\w/, (c) => c.toLowerCase())}. ${t.count}.`;
     const note = "Each value is the amount of the contract, not what the County has paid.";
     const text = [t.title, intro, ...t.sections.flatMap((s) => ["", s.heading, ...s.rows.map((r) => r.join(" | "))]), "", note].join("\n");
     const html = `<h2>${escapeHtml(t.title)}</h2><p>${escapeHtml(intro)}</p>` + t.sections.map((s) => `<h3>${escapeHtml(s.heading)}</h3><table><thead><tr>${s.head.map((h) => `<th>${htmlCell(h)}</th>`).join("")}</tr></thead><tbody>${s.rows.map((r) => `<tr>${r.map((c) => `<td>${htmlCell(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`).join("") + `<p>${escapeHtml(note)}</p>`;
@@ -318,10 +312,9 @@
       if (event.detail.source === "reset") state.stats = false;
       refilter();
     });
-    $("sort-group").addEventListener("click", (event) => {
-      const button = event.target.closest("[data-sort]");
-      if (!button) return;
-      state.sort = button.dataset.sort;
+    state.sort = $("sort-group").value;
+    $("sort-group").addEventListener("marin-sort", (event) => {
+      state.sort = event.detail.key;
       refilter();
     });
     wireActions();

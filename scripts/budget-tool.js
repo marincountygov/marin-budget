@@ -18,9 +18,6 @@ const ROOT = path.join(__dirname, '..');
 const stampOf = (file) => crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, file))).digest('hex').slice(0, 8);
 const ico = (d) => `<svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24">${d}</svg>`;
 const ICONS = {
-  book: ico('<path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/>'),
-  amount: ico('<path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M11 4h10"/><path d="M11 8h7"/><path d="M11 12h4"/>'),
-  name: ico('<path d="m3 16 4 4 4-4"/><path d="M7 4v16"/><path d="M15 4h5l-5 6h5"/><path d="M15 20v-3.5a2.5 2.5 0 0 1 5 0V20"/><path d="M20 18h-5"/>'),
   table: ico('<path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/>'),
   cards: ico('<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>'),
 };
@@ -122,7 +119,7 @@ function toolHtml(cfg) {
     `${years.map((label, y) => { const k = colFor(defMeasure, defBasis, y); return `<tr data-year="${y}"><th scope="row">${esc(label)}</th>${k < 0 ? '<td class="budget-table__num">–</td>' : num(sumK(k), money(sumK(k)))}</tr>`; }).join('')}</tbody></table></div>` +
     `<div class="table-scroll" role="region" tabindex="0" aria-label="${esc(first.label)} in the selection"><table class="budget-table"><caption>${esc(first.label)}, for the selection</caption><thead><tr><th scope="col">${esc(first.label.replace(/s$/, ''))}</th><th scope="col" class="budget-table__num">${esc(cfg.noun.Many)}</th><th scope="col" class="budget-table__num" data-column-label>${esc(columns[cfg.defaultColumn].label)}</th></tr></thead><tbody id="selection-facet">` +
     `${values(first).map((v) => { const m = lines.filter((l) => l.facets[first.name] === v); return `<tr data-value="${esc(v)}"><th scope="row">${esc(v)}</th>${num(m.length, String(m.length))}${num(sumK(cfg.defaultColumn, m), money(sumK(cfg.defaultColumn, m)))}</tr>`; }).join('')}</tbody></table></div></div>${cfg.statsExtra ? `<div id="stats-overview" data-whole-only>${cfg.statsExtra}</div>` : ''}</div>`;
-  const toolbar = `<div class="action-toolbar"><div class="action-group" role="group" aria-label="Sort" id="sort-group">${tbtn('data-sort', 'book', 'Book order', ICONS.book, 'false')}${tbtn('data-sort', 'amount', 'Amount, high to low', ICONS.amount, 'false')}${tbtn('data-sort', 'name', 'Name, A to Z', ICONS.name, 'true')}</div>` +
+  const toolbar = `<div class="action-toolbar"><marin-sort id="sort-group" field="Amount" default="az"></marin-sort>` +
     `<div class="action-group" role="group" aria-label="View" id="view-group">${tbtn('data-view', 'cards', 'Cards', ICONS.cards, 'true')}${tbtn('data-view', 'table', 'Table', ICONS.table, 'false')}</div>` +
     `` +
     `${actions(`budget-${cfg.id}`, '#line-export', true, [{ id: 'table', label: cfg.noun.many }], null, 'page', { expand: '.search-results' })}</div>`;

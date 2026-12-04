@@ -194,14 +194,11 @@ const notesTab = (NOTES.length ? `<ul>${NOTES.map((n) => `<li>${esc(n)}</li>`).j
 
 const ico = (d) => `<svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24">${d}</svg>`;
 const ICONS = {
-  book: ico('<path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/>'),
-  cost: ico('<path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M11 4h10"/><path d="M11 8h7"/><path d="M11 12h4"/>'),
-  name: ico('<path d="m3 16 4 4 4-4"/><path d="M7 4v16"/><path d="M15 4h5l-5 6h5"/><path d="M15 20v-3.5a2.5 2.5 0 0 1 5 0V20"/><path d="M20 18h-5"/>'),
   table: ico('<path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/>'),
   cards: ico('<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>'),
 };
 const tbtn = (attr, value, label, icon, pressed) => `<button type="button" class="action-button" ${attr}="${value}" aria-pressed="${pressed}" aria-label="${label}" title="${label}">${icon}</button>`;
-const toolbar = `<div class="action-toolbar"><div class="action-group" role="group" aria-label="Sort" id="sort-group">${tbtn('data-sort', 'book', 'Book order', ICONS.book, 'true')}${tbtn('data-sort', 'cost', 'Cost estimate, high to low', ICONS.cost, 'false')}${tbtn('data-sort', 'gap', 'Additional funds needed, high to low', ICONS.cost, 'false')}${tbtn('data-sort', 'name', 'Name, A to Z', ICONS.name, 'false')}</div>` +
+const toolbar = `<div class="action-toolbar"><marin-sort id="sort-group"></marin-sort>` +
   `<div class="action-group" role="group" aria-label="View" id="view-group">${tbtn('data-view', 'cards', 'Cards', ICONS.cards, 'true')}${tbtn('data-view', 'table', 'Table', ICONS.table, 'false')}</div>` +
   `` +
   `${actions('capital-projects', '#project-export', true, [{ id: 'table', label: 'projects' }], null, 'page', { expand: '.search-results' })}</div>`;
