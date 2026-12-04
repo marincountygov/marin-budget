@@ -2675,8 +2675,8 @@
   // "Action buttons" in docs/components.md. Every page has a page group: the shell adds one when the app has none.
   const ACTION_ORDER = Object.freeze(["copy", "download", "share", "bookmark", "print", "rss", "expand"]);
   const ACTION_CONTEXTS = Object.freeze({
-    page: { actions: ACTION_ORDER, labeled: true, label: "Page actions", copy: ["text", "html", "markdown"], download: ["text", "html", "markdown"] },
-    results: { actions: ["copy", "download", "share", "bookmark", "rss", "expand"], labeled: true, label: "List actions", copy: ["text", "html", "markdown"], download: ["csv", "json"] },
+    page: { actions: ACTION_ORDER, label: "Page actions", copy: ["text", "html", "markdown"], download: ["text", "html", "markdown"] },
+    results: { actions: ["copy", "download", "share", "bookmark", "rss", "expand"], label: "List actions", copy: ["text", "html", "markdown"], download: ["csv", "json"] },
     card: { actions: ["copy", "share"], label: "Actions", copy: ["text", "html", "markdown"], download: [] },
     table: { actions: ["copy", "download", "expand"], label: "Table actions", copy: ["tsv", "html", "markdown"], download: ["csv", "json"] },
     chart: { actions: ["copy", "download", "expand"], label: "Chart actions", copy: ["image", "text"], download: ["png", "svg", "csv"] },
@@ -2747,7 +2747,6 @@
   function drawExpandButton(button, open) {
     const word = open ? "Exit fullscreen" : "Fullscreen";
     button.replaceChildren(createLucideIcon(open ? "minimize" : "maximize"));
-    if (button.dataset.labeled === "true") button.append(actionLabel(word));
     button.setAttribute("aria-label", word);
     button.title = word;
   }
@@ -2821,13 +2820,6 @@
     else if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   });
-
-  function actionLabel(word) {
-    const span = document.createElement("span");
-    span.className = "action-button__label";
-    span.textContent = word;
-    return span;
-  }
 
   // Built-in formats read from the element the group acts on. An app adds or replaces any format with `formats`.
   function tableOf(root) {
@@ -3069,7 +3061,6 @@
         expand: Boolean(expandTarget),
       };
       const actions = ACTION_ORDER.filter((name) => asked.includes(name) && works[name]);
-      const labeled = Boolean(settings.labeled);
       const item = this.item;
       const named = (verb, rest = "") => (item ? `${verb} ${item}${rest}` : `${verb}${rest}`);
       // One format: a plain button named for it ("Copy image", "Download PNG"; on a card "Copy Road maintenance as text").
@@ -3081,7 +3072,7 @@
       group.setAttribute("role", "group");
       group.setAttribute("aria-label", this.option("label") || (item ? `Actions for ${item}` : settings.label));
 
-      const button = (action, word, name, icon) => {
+      const button = (action, name, icon) => {
         const element = document.createElement("button");
         element.type = "button";
         element.className = "action-button";
@@ -3089,15 +3080,14 @@
         element.setAttribute("aria-label", name);
         element.title = name;
         element.append(createLucideIcon(icon));
-        if (labeled) element.append(actionLabel(word));
         element.marinSay = (message) => this.say(message);
         return element;
       };
 
-      const menu = (action, word, name, icon, items) => {
+      const menu = (action, name, icon, items) => {
         const holder = document.createElement("div");
         holder.className = "menu";
-        const toggle = button(action, word, name, icon);
+        const toggle = button(action, name, icon);
         toggle.classList.add("menu-toggle");
         const panelId = `${action}-actions-${++actionCount}`;
         toggle.setAttribute("aria-expanded", "false");
@@ -3126,23 +3116,23 @@
         if (action === "copy") {
           const run = (format) => () => this.copy(format);
           if (copyFormats.length === 1) {
-            const only = button("copy", "Copy", single("Copy", copyFormats[0]), "copy");
+            const only = button("copy", single("Copy", copyFormats[0]), "copy");
             only.dataset.format = copyFormats[0];
             only.addEventListener("click", run(copyFormats[0]));
             group.append(only);
           } else {
-            group.append(menu("copy", "Copy", named("Copy", ", choose a format"), "copy",
+            group.append(menu("copy", named("Copy", ", choose a format"), "copy",
               copyFormats.map((format) => menuItem(this.labelOf(format), run(format), { "data-format": format }))));
           }
         } else if (action === "download") {
           const run = (format) => () => this.download(format, copyFormats.length > 0);
           if (downloadFormats.length === 1) {
-            const only = button("download", "Download", single("Download", downloadFormats[0]), "download");
+            const only = button("download", single("Download", downloadFormats[0]), "download");
             only.dataset.format = downloadFormats[0];
             only.addEventListener("click", run(downloadFormats[0]));
             group.append(only);
           } else {
-            group.append(menu("download", "Download", named("Download", ", choose a format"), "download",
+            group.append(menu("download", named("Download", ", choose a format"), "download",
               downloadFormats.map((format) => menuItem(this.labelOf(format), run(format), { "data-format": format }))));
           }
         } else if (action === "share") {
@@ -3160,13 +3150,13 @@
           if (typeof navigator.share === "function" && window.matchMedia?.("(pointer: coarse)").matches) {
             items.push(menuItem("More ways to share", () => this.nativeShare(), { "data-share": "more" }));
           }
-          group.append(menu("share", "Share", named("Share", ", choose how"), "share-2", items));
+          group.append(menu("share", named("Share", ", choose how"), "share-2", items));
         } else if (action === "bookmark") {
-          const bookmark = button("bookmark", "Bookmark", "Bookmark this page", "bookmark");
+          const bookmark = button("bookmark", "Bookmark this page", "bookmark");
           bookmark.addEventListener("click", () => this.say(bookmarkSteps()));
           group.append(bookmark);
         } else if (action === "print") {
-          const print = button("print", "Print", "Print or save as PDF", "printer");
+          const print = button("print", "Print or save as PDF", "printer");
           print.addEventListener("click", () => {
             this.clearMessages();
             try {
@@ -3188,11 +3178,9 @@
           link.setAttribute("aria-label", "RSS feed (opens in a new tab)");
           link.title = "RSS feed";
           link.append(createLucideIcon("rss"));
-          if (labeled) link.append(actionLabel("RSS"));
           group.append(link);
         } else if (action === "expand") {
-          const expand = button("expand", "Fullscreen", "Fullscreen", "maximize");
-          expand.dataset.labeled = String(labeled);
+          const expand = button("expand", "Fullscreen", "maximize");
           expand.marinExpandTarget = expandTarget;
           expand.addEventListener("click", () => {
             this.clearMessages();

@@ -3433,18 +3433,6 @@ marin-actions .menu-toggle .menu-toggle__caret {
   margin-left: 0.125rem;
 }
 
-/* The page and list groups show a word beside each icon on wide screens; narrower, every group is icons only and each
-   button keeps its name (aria-label). */
-.action-button__label {
-  white-space: nowrap;
-}
-
-@media (max-width: 767.98px) {
-  .action-button__label {
-    display: none;
-  }
-}
-
 /* Messages stay until the next action in the group (no timer). A failure is read at once and shows an icon with its
    words, so color is not the only sign. */
 .action-messages {

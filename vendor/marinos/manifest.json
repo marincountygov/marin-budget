@@ -723,12 +723,12 @@
       "sha256": "01cd5ffb3a528c219a86e49a814c6c53bd8a69b9a3c305dd237074ba1c811af7"
     },
     "marinos.css": {
-      "bytes": 165377,
-      "sha256": "65c46d5164574135fd7a515e3fd10fb04cbdd9106ee7ddabe5b1685bf5f4c5bb"
+      "bytes": 165083,
+      "sha256": "ef5d69e4fd03ab4046be33d5bf80091c5224d9062a0ec748997c8cb78041aef2"
     },
     "marinos.js": {
-      "bytes": 293590,
-      "sha256": "dec8218b4ad5ed53447d476e5cdf66ffa816229cd33d66099aa41df805029787"
+      "bytes": 292992,
+      "sha256": "a214a891544e9c67b653585e288208bde1c720d7f2c6dd581ad8db38cfa4a020"
     }
   }
 }
