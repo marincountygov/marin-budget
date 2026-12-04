@@ -3399,6 +3399,12 @@ marin-actions:not(:has(> .action-group)) {
   display: none;
 }
 
+/* In a toolbar the row spaces its groups, so a group keeps no margin of its own: with one, the toolbar centered it
+   lower than the Sort and layout groups beside it. */
+.action-toolbar > marin-actions {
+  margin: 0;
+}
+
 /* <marin-sort>: the Sort group of a list's toolbar. Its group sits in the toolbar's row as the first cluster; the words
    it says on a change are for screen readers only. See "Sort" in docs/components.md. */
 marin-sort {
