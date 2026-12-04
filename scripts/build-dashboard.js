@@ -145,11 +145,11 @@ const searchBox = (all) => `<search class="home-search" id="home-search" aria-la
   `<div class="mm-results-summary"><p class="app-help-text" id="home-search-status" role="status" aria-live="polite"></p></div><ul id="home-search-results" class="home-search__results"></ul></search>` +
   `<script src="./shared/chart-links.js?v=${stamp('shared/chart-links.js')}" defer></script><script src="./shared/home-search.js?v=${stamp('shared/home-search.js')}" defer></script>`;
 const spending = spendingSection();
-const body = `<article class="content"><h1 class="doc-title">Dashboard</h1>${searchBox(false)}` +
+const body = `<article class="content"><h1 class="doc-title">Dashboard</h1><marin-actions context="page"></marin-actions>${searchBox(false)}` +
   `<div class="org-dashboard">${spending}${positionSection()}${booksSection(Boolean(spending))}${capitalSection()}${contractsSection()}</div></article>`;
 fs.writeFileSync(path.join(ROOT, 'index.html'), shell('Dashboard', 'The County of Marin budget, spending, Capital Improvement Plan and contracts at a glance.', [['Marin Budget', null]], body, 'root', true));
 console.log('Wrote index.html.');
 // The page of results: the same box, with every result and where each one sits.
 fs.writeFileSync(path.join(ROOT, 'search.html'), shell('Search', 'Search the County of Marin budget, spending, Capital Improvement Plan and contracts by name, code or contract number.', [['Marin Budget', './index.html'], ['Search', null]],
-  `<article class="content"><h1 class="doc-title">Search</h1>${searchBox(true)}</article>`, 'root'));
+  `<article class="content"><h1 class="doc-title">Search</h1><marin-actions context="page"></marin-actions>${searchBox(true)}</article>`, 'root'));
 console.log('Wrote search.html.');

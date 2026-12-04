@@ -19,7 +19,7 @@
   const list = $("report-sections");
   const previewEl = $("report-preview");
   const statusEl = $("report-status");
-  const bar = document.querySelector(".report-preview-head .doc-actions");
+  const bar = document.querySelector('.report-preview-head marin-actions');
   const sections = [];
   let nextUid = 1;
   let opened = null; // a report opened from a file, shown until something is changed
@@ -186,7 +186,7 @@
     // The content policy blocks inline styles, which only pasted copies need; reports/styles.css styles the preview.
     previewEl.innerHTML = html.replace(/ style="[^"]*"/g, "");
     $("csv-report").textContent = JSON.stringify(R.csvRows(report));
-    if (bar) bar.dataset.fileName = fileName(report);
+    if (bar) bar.setAttribute("file-name", fileName(report));
   }
 
   // ---- Events --------------------------------------------------------------------------------------------------------
@@ -245,22 +245,25 @@
   $("report-add").addEventListener("click", () => addSection($("report-add-source").value));
 
   // Copy and Download hold the report itself, not the page: the picture of each chart goes with the HTML, so pasting into Word brings the charts.
-  const formats = () => (report ? { text: R.toText(report), html: R.renderHtml(report), markdown: R.toMarkdown(report) } : { text: "", html: "", markdown: "" });
-  const wireMenus = () => { if (bar && window.marinFormatMenus) window.marinFormatMenus(bar, formats, { fileName: "report" }); };
-  if (window.marinFormatMenus) wireMenus();
-  else document.addEventListener("marinos:shell-ready", wireMenus, { once: true });
   // Download > HTML is the whole page (the HTML under Copy stays the part to paste), and Download > Report file saves the report to open again.
-  if (bar) {
-    bar.addEventListener("click", (e) => {
-      const html = e.target.closest('[data-download-format="html"]');
-      const file = e.target.closest("[data-download-report]");
-      if (!html && !file) return;
-      e.stopImmediatePropagation();
-      if (!report) return;
-      if (html) { window.marinDownload({ content: R.standaloneHtml(report), name: `${fileName(report)}.html` }); say("HTML file downloaded."); }
-      else { window.marinDownload({ content: R.toJson(report), name: `${fileName(report)}.json` }); say("Report file downloaded."); }
-    }, true);
-  }
+  // The shell draws the buttons (<marin-actions> in the preview's toolbar) and says what happened.
+  const made = (make) => () => {
+    if (!report) throw Object.assign(new Error("No report"), { marinMessage: "Add a section first." });
+    return make(report);
+  };
+  const csvCell = (value) => (/[",\r\n]/.test(String(value ?? "")) ? `"${String(value).replace(/"/g, '""')}"` : String(value ?? ""));
+  const wireActions = () => bar && window.marinActions(bar, {
+    copy: ["text", "html", "markdown"],
+    download: ["text", "page", "markdown", "csv", "report-file"],
+    formats: {
+      text: made(R.toText), html: made(R.renderHtml), markdown: made(R.toMarkdown),
+      page: { label: "HTML", as: "html", make: made(R.standaloneHtml) },
+      csv: made((r) => R.csvRows(r).map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n"),
+      "report-file": { label: "Report file", as: "json", make: made(R.toJson) },
+    },
+  });
+  if (window.marinActions) wireActions();
+  else document.addEventListener("DOMContentLoaded", wireActions, { once: true });
   // The shell script is deferred, so it may not be there yet: the file chooser is wired once the page has loaded.
   const wireOpen = () => window.marinUpload({
     button: $("report-open"), input: $("report-file"), accept: [".json"], maxBytes: 4000000, overlay: false, onMessage: say,

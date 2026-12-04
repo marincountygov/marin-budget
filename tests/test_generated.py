@@ -9,6 +9,20 @@ ROOT = Path(__file__).resolve().parents[1]
 ACCOUNTING = (ROOT / "budget/accounting/index.html").exists()  # the financial-system pages are built only where its data is
 
 
+def action_groups(text):
+    """The <marin-actions> groups of a page, each as its attributes, with data-csvs and data-tabs read as JSON."""
+    import html as html_lib
+    found = []
+    for attrs in re.findall(r"<marin-actions\b([^>]*)>", text):
+        group = {name: html_lib.unescape(value) for name, value in re.findall(r'([\w-]+)="([^"]*)"', attrs)}
+        group.update({name: True for name in re.findall(r'\s(data-[\w-]+|expand)(?=\s|$)', attrs)})
+        for key in ("data-csvs", "data-tabs"):
+            if key in group:
+                group[key] = json.loads(group[key])
+        found.append(group)
+    return found
+
+
 def present(*rels):
     return tuple(r for r in rels if (ROOT / r).exists())
 
@@ -160,12 +174,12 @@ class PageTests(unittest.TestCase):
         self.assertEqual(heading.lower().replace("&amp;", "&"), first["name"].lower())
         self.assertNotEqual(heading, heading.upper())  # written as a department's name is, not in capitals
         self.assertIn('class="facts"', page)
-        for label in ("Copy, choose a format", "Copy link", "Download, choose a format"):
-            self.assertIn(f'aria-label="{label}"', page)
-        self.assertIn('data-download-csv="contract"', page)
+        groups = action_groups(page)
+        self.assertEqual([g["context"] for g in groups], ["page"])
+        self.assertEqual([c["id"] for c in groups[0]["data-csvs"]], ["contract"])
         vendor_page = next((ROOT / "contracts/vendors").glob("*.html")).read_text(encoding="utf-8")
-        self.assertEqual(page.count('class="doc-actions"'), 1)
-        self.assertIn('class="doc-actions"', vendor_page)
+        self.assertIn('<marin-actions context="page"', vendor_page)
+        self.assertNotIn('class="doc-actions"', page + vendor_page)
         for label in ("Vendor", "Department", "Amount", "Status", "Contract number"):
             self.assertIn(f"<dt>{label}</dt>", page)
         js = (ROOT / "contracts/contracts.js").read_text(encoding="utf-8")
@@ -178,7 +192,7 @@ class PageTests(unittest.TestCase):
         # The table of a vendor's contracts is a table with its buttons.
         some = next((ROOT / "contracts/vendors").glob("*.html")).read_text(encoding="utf-8")
         self.assertIn("contracts-of-", some)
-        self.assertRegex(some, r'<div class="table-block" id="contracts-of-[^"]+">.*?data-fullscreen-target="#contracts-of-')
+        self.assertRegex(some, r'<div class="table-block" id="contracts-of-[^"]+"><marin-actions context="table"[^>]* expand="#contracts-of-')
         # A card's name is 1.25rem and bold. The size comes from Marin UI (the shell's vendored styles), not from this app's CSS.
         css = (ROOT / "vendor/marinos/marinos.css").read_text(encoding="utf-8")
         self.assertRegex(css, r"\.mm-card__title \{[^}]*font-size: 1\.25rem;\s*font-weight: 700")
@@ -190,12 +204,12 @@ class PageTests(unittest.TestCase):
         stats = (ROOT / ("budget/accounting/index.html" if ACCOUNTING else "budget/index.html")).read_text(encoding="utf-8")
         blocks = re.findall(r'<div class="table-block" id="([^"]+)">(.*?)<div class="table-scroll"', stats, re.S)
         self.assertTrue(blocks)
-        self.assertTrue(all(f'data-fullscreen-target="#{i}"' in head for i, head in blocks))
+        self.assertTrue(all(re.search(rf'<marin-actions context="table"[^>]* expand="#{i}"', head) for i, head in blocks))
         for rel in present("budget/index.html", "budget/accounting/index.html", "capital/projects.html", "contracts/index.html"):
             page = (ROOT / rel).read_text(encoding="utf-8")
-            self.assertIn('data-fullscreen-target=".search-results"', page, rel)
-            self.assertIn("shared/table-fullscreen.js", page, rel)
-        self.assertTrue((ROOT / "shared/table-fullscreen.js").exists())
+            self.assertRegex(page, r'<marin-actions context="page"[^>]* expand="\.search-results"', rel)
+            self.assertNotIn("table-fullscreen.js", page, rel)
+        self.assertFalse((ROOT / "shared/table-fullscreen.js").exists())
 
     def test_a_result_opens_its_page_with_nothing_added_to_the_address(self):
         # No row of links back to the results, no query in the address; the page of results lists them.
@@ -227,12 +241,11 @@ class PageTests(unittest.TestCase):
         page = (ROOT / "reports/index.html").read_text(encoding="utf-8")
         head = page[page.index('id="report-preview-heading"'):page.index('id="report-preview" class="mm-report-doc"')]
         # The buttons are a toolbar under the heading, as a tool's are, and the file button at the top is an icon button in a toolbar too.
-        self.assertIn('<div class="action-toolbar"><div class="doc-actions"', head)
+        self.assertIn('<div class="action-toolbar"><marin-actions context="results" actions="copy download expand"', head)
         self.assertIn('<div class="action-toolbar report-open"><div class="action-group" role="group" aria-label="Report file"><button type="button" id="report-open" class="action-button" data-icon="folder-open" aria-label="Open a saved report"', page)
-        order = [head.index(n) for n in ('aria-label="Copy, choose a format"', 'aria-label="Download, choose a format"', 'data-fullscreen-target="#report-preview-wrap"')]
-        self.assertEqual(order, sorted(order))
-        # No Copy link: the address cannot hold the report that was built (a report file does).
-        self.assertNotIn('data-action="share"', head)
+        # No Share: the address cannot hold the report that was built (a report file does). Its formats are the report's own.
+        group = action_groups(head)[0]
+        self.assertEqual((group["expand"], "data-own-formats" in group), ("#report-preview-wrap", True))
 
     def test_a_key_number_tile_is_a_card(self):
         css = (ROOT / "shared/styles.css").read_text(encoding="utf-8")
@@ -257,28 +270,31 @@ class PageTests(unittest.TestCase):
 
     def test_the_buttons_of_a_chart_or_a_table_are_one_rem_above_it(self):
         css = (ROOT / "shared/styles.css").read_text(encoding="utf-8")
-        self.assertRegex(css, r"\.chart-block > \.doc-actions,\s*\.table-block > \.doc-actions \{\s*margin-bottom: 1rem;")
+        self.assertRegex(css, r"\.chart-block > marin-actions,\s*\.table-block > marin-actions \{\s*margin-bottom: 1rem;")
 
     def test_the_shared_stylesheet_has_no_accidental_copy_of_itself(self):
         css = (ROOT / "shared/styles.css").read_text(encoding="utf-8")
         for needle in (".budget-table__num {", ".table-block {", ".chart-block {", ".gate__title {", "details.drill {"):
             self.assertEqual(css.count("\n" + needle), 1, needle)
 
-    def test_the_stats_toolbar_keeps_the_order_of_the_buttons(self):
+    def test_the_tool_toolbar_is_the_page_group(self):
+        """A tool's title is hidden, so its toolbar's group is the page's: Copy and Download of what is showing, Share, Bookmark, Print and Expand.
+        On Stats it holds the charts (budget/tool.js and capital/projects.js); there are no separate chart buttons."""
         for rel in present("budget/accounting/index.html", "budget/index.html", "capital/projects.html"):
             page = (ROOT / rel).read_text(encoding="utf-8")
             toolbar = page[page.index('<div class="action-toolbar">'):]
-            toolbar = toolbar[:toolbar.index('data-fullscreen-target=".search-results"')]
-            order = [toolbar.index(n) for n in ('aria-label="Copy charts"', 'aria-label="Copy link"', 'aria-label="Download all charts as PNG"')]
-            self.assertEqual(order, sorted(order), rel)
+            toolbar = toolbar[:toolbar.index("</marin-actions>")]
+            group = action_groups(toolbar)[-1]
+            self.assertEqual((group["context"], group["expand"]), ("page", ".search-results"), rel)
+            self.assertNotIn("copy-charts-button", page, rel)
+            self.assertNotIn("download-all-png-button", page, rel)
 
     def test_a_chart_has_the_buttons_of_a_table(self):
         page = (ROOT / "index.html").read_text(encoding="utf-8")
-        bars = re.findall(r'<div class="doc-actions chart-actions">(.*?)<span class="doc-action-status"', page, re.S)
+        bars = [g for g in action_groups(page) if g.get("context") == "chart"]
         self.assertGreaterEqual(len(bars), 5 if ACCOUNTING else 3)
         for bar in bars:
-            order = [bar.index(n) for n in ('aria-label="Copy, choose a format"', 'aria-label="Copy link"', 'aria-label="Download, choose a format"', 'data-fullscreen-target=".chart-block"')]
-            self.assertEqual(order, sorted(order))
+            self.assertEqual((bar["copy"], bar["download"], bar["expand"]), ("image text", "png", ".chart-block"))
         self.assertRegex((ROOT / "shared/styles.css").read_text(encoding="utf-8"), r"\.org-dash h2 \{\s*font-size: 1\.75rem")
 
     def test_the_tables_of_a_stats_tab_have_the_buttons_of_every_table(self):
@@ -288,15 +304,11 @@ class PageTests(unittest.TestCase):
             blocks = re.findall(r'<div class="table-block" id="(stats-[^"]+)">(.*?)<div class="table-scroll"', box[:60000], re.S)
             self.assertEqual(len(blocks), 2, rel)
             for id_, head in blocks:
-                for needle in ('aria-label="Copy, choose a format"', 'aria-label="Copy link"', 'aria-label="Download, choose a format"', f'data-fullscreen-target="#{id_}"'):
-                    self.assertIn(needle, head, f"{rel} {id_}")
-                self.assertIn(f'data-download-csv="{id_}"', head)
+                group = action_groups(head)[0]
+                self.assertEqual((group["context"], group["expand"]), ("table", f"#{id_}"), f"{rel} {id_}")
+                self.assertEqual([c["id"] for c in group["data-csvs"]], [id_], f"{rel} {id_}")
                 # The file is read from the table as it is (it changes with the filters), so no rows are kept for it.
                 self.assertNotIn(f'id="csv-{id_}"', page, rel)
-            # In the toolbar the Fullscreen button is last, after Copy link.
-            toolbar = page[page.index('<div class="action-toolbar">'):]
-            toolbar = toolbar[:toolbar.index('</div></div>', toolbar.index('data-fullscreen-target=".search-results"')) + 12]
-            self.assertLess(toolbar.index('aria-label="Copy link"'), toolbar.index('data-fullscreen-target=".search-results"'), rel)
         self.assertIn("querySelector(\"table\")", (ROOT / "shared/page-data.js").read_text(encoding="utf-8"))
 
     def test_the_count_above_results_is_one_standard(self):

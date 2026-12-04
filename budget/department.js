@@ -266,26 +266,20 @@
     const csvCell = (value) => (/[",\n]/.test(String(value)) ? `"${String(value).replace(/"/g, '""')}"` : String(value));
     const title = document.querySelector("#department-title [data-label-name]").dataset.labelName;
     const fileBase = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    document.addEventListener("click", (event) => {
-      const item = event.target.closest("[data-accounts-format]");
-      if (!item) return;
-      const format = item.dataset.accountsFormat;
-      detail().then((d) => {
-        const head = ["Department", "Budget unit code", "Budget unit", "Division", "Program", "Subprogram", "Fund", "Function", "Account code", "Account", "Type", "Category", ...dc.rawLabels];
-        const lines = d.rows.filter((row) => !scopeOrg || scopeOrg(d.organizations[row[0]])).map((row) => {
-          const org = d.organizations[row[0]];
-          const object = d.objects[row[1]];
-          const fund = d.funds.find((f) => f.code === org.fund);
-          const activity = d.functionalActivities.find((f) => f.code === org.functionalActivity);
-          return [title, org.code, org.name, org.division, org.program, org.subprogram, `${org.fund} ${fund ? fund.name : ""}`.trim(), `${org.functionalActivity} ${activity ? activity.name : ""}`.trim(), object.code, object.name, object.objectType, dc.groups[object.group] ? dc.groups[object.group].name : "", ...row.slice(2, 2 + RAW)];
-        });
-        if (format === "json") {
-          window.marinDownload({ content: JSON.stringify(lines.map((line) => Object.fromEntries(head.map((h, i) => [h, line[i]]))), null, 1), name: `${fileBase}${scopeOrg ? `-${new URLSearchParams(window.location.search).get("find")}` : ""}-accounts.json`, type: "application/json" });
-        } else {
-          window.marinDownload({ content: [head, ...lines].map((line) => line.map(csvCell).join(",")).join("\n"), name: `${fileBase}${scopeOrg ? `-${new URLSearchParams(window.location.search).get("find")}` : ""}-accounts.csv`, type: "text/csv" });
-        }
-      }).catch((error) => console.error(error));
+    const accounts = (format) => detail().then((d) => {
+      const head = ["Department", "Budget unit code", "Budget unit", "Division", "Program", "Subprogram", "Fund", "Function", "Account code", "Account", "Type", "Category", ...dc.rawLabels];
+      const lines = d.rows.filter((row) => !scopeOrg || scopeOrg(d.organizations[row[0]])).map((row) => {
+        const org = d.organizations[row[0]];
+        const object = d.objects[row[1]];
+        const fund = d.funds.find((f) => f.code === org.fund);
+        const activity = d.functionalActivities.find((f) => f.code === org.functionalActivity);
+        return [title, org.code, org.name, org.division, org.program, org.subprogram, `${org.fund} ${fund ? fund.name : ""}`.trim(), `${org.functionalActivity} ${activity ? activity.name : ""}`.trim(), object.code, object.name, object.objectType, dc.groups[object.group] ? dc.groups[object.group].name : "", ...row.slice(2, 2 + RAW)];
+      });
+      return format === "json"
+        ? JSON.stringify(lines.map((line) => Object.fromEntries(head.map((h, i) => [h, line[i]]))), null, 1)
+        : [head, ...lines].map((line) => line.map(csvCell).join(",")).join("\n");
     });
+    const accountsName = () => `${fileBase}${scopeOrg ? `-${new URLSearchParams(window.location.search).get("find")}` : ""}-accounts`;
 
     // ---- the second layout: every account of the department, with all its fields, in one table that scrolls ----
     const tabSummary = document.getElementById("dept-tab-summary");
@@ -314,16 +308,27 @@
       if (which === "table") buildAccounts();
       if (which === "charts") drawCharts();
     };
-    const copyStatus = document.getElementById("dept-status");
-    document.addEventListener("click", (event) => {
-      const item = event.target.closest("[data-copy-selection]");
-      if (!item) return;
+    // The group above the tables (<marin-actions id="dept-actions">): Copy the cells selected in a table, as text or CSV;
+    // Download every account of the department, as CSV or JSON. The shell draws the buttons and says what happened.
+    const selection = (kind) => {
       const picked = activeCopy ? activeCopy() : null;
-      if (!picked) { copyStatus.textContent = "Select a row, column or cell first."; return; }
-      if (!picked.rows) { copyStatus.textContent = "Select rows, columns or one range to copy."; return; }
-      const text = picked.rows.map((r) => (item.dataset.copySelection === "csv" ? r.map(csvCell).join(",") : r.join("\t"))).join("\n");
-      Promise.resolve(window.marinCopyText(text)).then((ok) => { copyStatus.textContent = ok ? `Copied ${picked.what}.` : "Could not copy."; });
+      const stop = (words) => { throw Object.assign(new Error(words), { marinMessage: words }); };
+      if (!picked) stop("Select a row, column or cell first.");
+      if (!picked.rows) stop("Select rows, columns or one range to copy.");
+      return picked.rows.map((r) => (kind === "csv" ? r.map(csvCell).join(",") : r.join("\t"))).join("\n");
+    };
+    const wireActions = () => window.marinActions(document.getElementById("dept-actions"), {
+      copy: ["selection-text", "selection-csv"],
+      download: ["accounts-csv", "accounts-json"],
+      formats: {
+        "selection-text": { label: "Text", as: "tsv", make: () => selection("text") },
+        "selection-csv": { label: "CSV", as: "csv", make: () => selection("csv") },
+        "accounts-csv": { label: "CSV", as: "csv", get fileName() { return accountsName(); }, make: () => accounts("csv") },
+        "accounts-json": { label: "JSON", as: "json", get fileName() { return accountsName(); }, make: () => accounts("json") },
+      },
     });
+    if (typeof window.marinActions === "function") wireActions();
+    else document.addEventListener("DOMContentLoaded", wireActions, { once: true });
     tabSummary.addEventListener("click", () => show("summary"));
     tabCharts.addEventListener("click", () => show("charts"));
     tabTable.addEventListener("click", () => show("table"));

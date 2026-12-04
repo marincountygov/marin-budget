@@ -12,7 +12,7 @@ const path = require('path');
 const bd = require('./budget-data');
 const { shell } = require('./budget-shell');
 const { writeSection } = require('./data-sections');
-const { actions, chartActions, jsonBlock, fullscreenButton, statTablesIn } = require('./page-actions');
+const { actions, chartActions, jsonBlock, statTablesIn } = require('./page-actions');
 const { ICON_BANKNOTE } = require('./icons');
 const { filterColumn } = require('./filter-column');
 
@@ -203,8 +203,8 @@ const ICONS = {
 const tbtn = (attr, value, label, icon, pressed) => `<button type="button" class="action-button" ${attr}="${value}" aria-pressed="${pressed}" aria-label="${label}" title="${label}">${icon}</button>`;
 const toolbar = `<div class="action-toolbar"><div class="action-group" role="group" aria-label="Sort" id="sort-group">${tbtn('data-sort', 'book', 'Book order', ICONS.book, 'true')}${tbtn('data-sort', 'cost', 'Cost estimate, high to low', ICONS.cost, 'false')}${tbtn('data-sort', 'gap', 'Additional funds needed, high to low', ICONS.cost, 'false')}${tbtn('data-sort', 'name', 'Name, A to Z', ICONS.name, 'false')}</div>` +
   `<div class="action-group" role="group" aria-label="View" id="view-group">${tbtn('data-view', 'cards', 'Cards', ICONS.cards, 'true')}${tbtn('data-view', 'table', 'Table', ICONS.table, 'false')}</div>` +
-  `<div class="action-group chart-part" role="group" aria-label="Copy charts" hidden><button type="button" class="action-button" id="copy-charts-button" data-icon="copy" aria-label="Copy charts" title="Copy charts"></button></div>` +
-  `${actions('capital-projects', '#project-cards', true, [{ id: 'table', label: 'projects' }], null, true)}<div class="action-group chart-part" role="group" aria-label="Download charts" hidden><button type="button" class="action-button" id="download-all-png-button" data-icon="download" aria-label="Download all charts as PNG" title="Download all charts as PNG"></button></div><div class="action-group" role="group" aria-label="Fullscreen">${fullscreenButton('.search-results')}</div></div>`;
+  `` +
+  `${actions('capital-projects', '#project-export', true, [{ id: 'table', label: 'projects' }], null, 'page', { expand: '.search-results' })}</div>`;
 const filterPanel = filterColumn('capital');
 const tabRow = `<div id="content-tab-row" class="tab-list"><div role="tablist" aria-label="Projects" id="content-tabs"><button type="button" role="tab" aria-selected="true" id="projects-tab" aria-controls="project-list" class="tab-button">Projects</button></div>` +
   `<!-- Not inside the tablist: Stats is a view toggle, as in Marin Mentions. --><button type="button" id="stats-toggle" class="tab-button" aria-pressed="false" aria-controls="project-stats">Stats</button></div>`;

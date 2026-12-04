@@ -102,7 +102,7 @@ const table = (caption, head, bodyRows, foot = '', numeric = null) => { // numer
   const markup = `<table class="budget-table"><caption>${esc(caption)}</caption>` +
     `<thead><tr>${head.map((h, i) => `<th scope="col"${(numeric ? numeric.includes(i) : i) ? ' class="budget-table__num"' : ''}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${bodyRows.join('')}</tbody>${foot}</table>`;
   const id = tableId(caption, markup);
-  return `<div class="table-block" id="${id}">${actions(id, `#${id} .table-scroll`, false, [{ id, file: id.replace(/-[a-z0-9]{1,4}$/, '') }], null, false, '', `#${id}`, true)}` +
+  return `<div class="table-block" id="${id}">${actions(id, `#${id} .table-scroll`, false, [{ id, file: id.replace(/-[a-z0-9]{1,4}$/, '') }], null, 'table', { expand: `#${id}` })}` +
     `<div class="table-scroll" role="region" tabindex="0" aria-label="${esc(caption)}">${markup}</div>` +
     `<script type="application/json" id="csv-${id}">${JSON.stringify(tableRows(head, bodyRows, foot)).replace(/</g, '\\u003c')}</script></div>`;
 };

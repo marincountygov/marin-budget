@@ -1,4 +1,4 @@
-@import url("../vendor/marinos/marinos.css?v=0e1aa7e3");
+@import url("../vendor/marinos/marinos.css?v=3be2b53a");
 
 .org-facts {
   display: grid;
@@ -46,10 +46,14 @@
 }
 
 .org-tabs a[aria-current="page"],
-.org-tabs a:hover,
-.org-subtabs a[aria-current="page"],
-.org-subtabs a:hover {
-  background: color-mix(in srgb, var(--app-accent) 14%, transparent);
+.org-subtabs a[aria-current="page"] {
+  background: var(--app-tint);
+  color: var(--app-accent-on-tint);
+}
+
+.org-tabs a:not([aria-current="page"]):hover,
+.org-subtabs a:not([aria-current="page"]):hover {
+  background: var(--app-tint-soft);
   color: var(--app-accent-on-tint);
 }
 
@@ -172,19 +176,13 @@
   min-width: 7rem;
 }
 
-/* A button or menu a tab does not have is left out. */
-.doc-actions [hidden] {
-  display: none;
-}
-
 /* Every table has its own Copy and Download buttons above it. */
 .table-block {
   margin: 1rem 0;
 }
 
-.table-block > .doc-actions {
+.table-block > marin-actions {
   margin: 0 0 0.5rem;
-  justify-content: flex-start;
 }
 
 /* A chart has its own Copy and Download buttons above it, left, as a table does. */
@@ -192,9 +190,8 @@
   margin: 1rem 0;
 }
 
-.chart-block > .doc-actions {
+.chart-block > marin-actions {
   margin: 0 0 0.5rem;
-  justify-content: flex-start;
 }
 
 /* A heading line and a total line inside a budget schedule table. */
@@ -437,7 +434,7 @@ details.drill details.drill > summary {
 
 /* Table headings are bold. A row and a column marked by pressing a cell share one tint; the cell pressed has an outline. */
 :root {
-  --table-mark: color-mix(in srgb, var(--app-accent, #0777cf) 12%, var(--app-surface, #fff));
+  --table-mark: var(--app-tint);
 }
 
 thead th {
@@ -536,8 +533,8 @@ button.app-status[data-badge-facet] {
 }
 
 /* The buttons of a chart or a table are 1rem above it, the same as a tool's toolbar is above its list. */
-.chart-block > .doc-actions,
-.table-block > .doc-actions {
+.chart-block > marin-actions,
+.table-block > marin-actions {
   margin-bottom: 1rem;
 }
 
