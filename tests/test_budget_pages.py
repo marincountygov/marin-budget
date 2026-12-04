@@ -100,7 +100,7 @@ class BudgetPageTests(unittest.TestCase):
         self.assertIn("$488.4M", index)  # Schedule 2, General Fund financing uses
         for page in sorted(base.glob("*.html")):
             text = page.read_text(encoding="utf-8")
-            self.assertIn('data-download-csv', text, page.name)
+            self.assertIn('data-csvs="', text, page.name)
             self.assertIn("page-data.js?v=", text, page.name)
         # The tool on the home page: a year dropdown, a card and a row for every Schedule 8 unit line, the filters, the tabs, and the notes from the data.
         lines = (base / "index.html").read_text(encoding="utf-8")
@@ -267,16 +267,16 @@ class AccountingPageTests(unittest.TestCase):
         views = re.findall(r'<details class="drill" data-view="(\w+)"', page)
         self.assertEqual(views, ["structure", "funds", "objects", "functions"])
         self.assertEqual(re.findall(r'<details class="drill" data-view="\w+"(?: open)?><summary>([^<]+)</summary>', page), ["Divisions, programs and accounts", "Funds", "Categories", "Functions"])
-        # The download is a menu of CSV and JSON above the tables, and the two layouts are icon buttons named for what they show.
-        self.assertIn('data-action="share"', page)
-        self.assertLess(page.index('data-copy-selection="text"'), page.index('data-action="share"'))
-        self.assertLess(page.index('data-action="share"'), page.index('data-accounts-format="csv"'))
+        # The page group is below the title; the accounts' group (Copy the selection, Download every account, Expand) is above the tables,
+        # and the layouts are icon buttons named for what they show.
+        self.assertIn('</h1><marin-actions context="page"></marin-actions>', page)
+        self.assertIn('<marin-actions context="table" id="dept-actions" label="Actions for the accounts" expand="#dept-expandable"></marin-actions>', page)
         js = (ROOT / "budget/department.js").read_text(encoding="utf-8")
         self.assertIn('wanted === "charts"', js)
         self.assertIn('className: "code-link"', js)
-        self.assertIn('data-accounts-format="csv"', page)
-        self.assertIn('data-accounts-format="json"', page)
-        self.assertLess(page.index('data-accounts-format="csv"'), page.index('data-view="structure"'))
+        self.assertIn('"accounts-csv": { label: "CSV"', js)
+        self.assertIn('"accounts-json": { label: "JSON"', js)
+        self.assertLess(page.index('id="dept-actions"'), page.index('data-view="structure"'))
         self.assertIn('aria-label="All accounts" title="All accounts"', page)
         self.assertNotIn("listed; more come", page)
         # Two layouts: the summary, and one table of every account with all its fields.
@@ -290,11 +290,11 @@ class AccountingPageTests(unittest.TestCase):
         styles = (ROOT / "budget/styles.css").read_text(encoding="utf-8")
         self.assertIn("border-collapse: separate", styles)
         self.assertNotRegex(styles, r"\.accounts-table[^{]*\{[^}]*position: sticky;[^}]*left:")
-        self.assertIn('data-copy-selection="csv"', page)
+        self.assertIn('"selection-csv": { label: "CSV"', script)
         self.assertIn("drillSelection", script)
         self.assertIn("activeCopy", script)
         self.assertRegex((ROOT / "shared/styles.css").read_text(encoding="utf-8"), r"thead th \{\s*font-weight: 700;")
-        self.assertIn('data-fullscreen-target="#dept-expandable"', page)
+
         self.assertIn('id="dept-showing"', page)
         # One "Showing:" line, and a line under the heading for what a search found; there is no row of links back.
         self.assertEqual(page.count("Showing:"), 0)

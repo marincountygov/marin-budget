@@ -7,7 +7,7 @@
   const tableWrap = document.getElementById("project-table-wrap");
   const tbody = document.querySelector("#project-table tbody");
   const summaryEl = document.getElementById("active-filters");
-  const bar = document.querySelector(".search-results .doc-actions");
+  const bar = document.querySelector('.search-results marin-actions[context="page"]');
   const exportEl = document.getElementById("project-export");
   const selectAll = document.getElementById("select-all-checkbox");
   const countEl = document.getElementById("selection-count");
@@ -84,18 +84,13 @@
     Object.keys(PANELS).forEach((name) => { const t = document.getElementById(`${name}-toggle`); if (t) t.setAttribute("aria-pressed", String(tab === name)); });
     if (projectsTab) projectsTab.setAttribute("aria-selected", String(tab === "projects"));
     // Chart.js sizes a canvas when it is made, so the charts are made once the panel is showing.
-    if (tab === "stats") ensureCharts().then(renderCharts).catch((error) => console.error(error));
+    if (tab === "stats") ensureCharts().then(renderCharts).then(() => showActions(tab === "stats")).catch((error) => console.error(error));
     document.getElementById("sort-group").hidden = tab !== "projects";
     document.getElementById("view-group").hidden = tab !== "projects";
     document.querySelector(".search-results .mm-results-summary").hidden = other;
     document.querySelector(".search-results .action-toolbar").hidden = other;
-    // Copy and Download follow what is open; the stats have no CSV or JSON.
-    // On Stats the chart actions replace the Copy and Download menus; the link stays.
-    document.querySelectorAll(".chart-part").forEach((part) => { part.hidden = !stats; });
-    if (bar) {
-      bar.dataset.formatsFor = "#project-export";
-      bar.querySelectorAll(".menu").forEach((el) => { el.hidden = stats; });
-    }
+    // Copy and Download follow what is open: on Stats they hold the charts.
+    showActions(stats);
     remember("tab", tab, "projects");
     press(document.getElementById("view-group"), "data-view", view);
     remember("view", view, "cards");
@@ -215,7 +210,8 @@
     Object.values(charts).forEach((chart) => { chart.resize(); chart.update("none"); });
   };
 
-  // ---- chart actions, as in Marin Mentions: Copy the charts (images and a summary) and download all as PNG ---------
+  // ---- the toolbar's group on the Stats tab: Copy holds every chart (its picture and summary), Download each chart as a PNG ----
+  // Elsewhere it holds what the page data gives it (shared/page-data.js): the lines showing, as text, JSON and CSV.
   const dateText = () => new Date().toLocaleString([], { month: "short", day: "numeric", year: "numeric" });
   const summaryOf = (canvas) => {
     const title = window.marinChartTitle(canvas);
@@ -223,31 +219,34 @@
     return label.startsWith(`${title}.`) ? label.slice(title.length + 1).trim() : "";
   };
   const drawnCanvases = () => Array.from(chartBox.querySelectorAll("canvas")).filter((canvas) => window.Chart && window.Chart.getChart(canvas));
-  const say = (message) => { const status = bar && bar.querySelector(".doc-action-status"); if (status) status.textContent = message; };
-  const downloadAllButton = document.getElementById("download-all-png-button");
-  if (downloadAllButton) downloadAllButton.addEventListener("click", () => {
-    // A small stagger: some browsers only allow one download per tick.
-    drawnCanvases().forEach((canvas, index) => setTimeout(() => window.marinChartPng(canvas), index * 150));
-  });
-  const copyChartsButton = document.getElementById("copy-charts-button");
-  if (copyChartsButton) copyChartsButton.addEventListener("click", async () => {
-    const header = `Capital projects stats \u2014 ${dateText()}`;
-    const filters = summaryEl.textContent;
+  const escapeHtml = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  const chartsHeader = () => `Capital projects stats \u2014 ${dateText()}`;
+  const chartsText = () => {
     const canvases = drawnCanvases();
-    const text = [header, filters, "", ...canvases.flatMap((canvas) => [window.marinChartTitle(canvas), summaryOf(canvas), ""])].join("\n").trim();
-    const escape = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-    const html = `<div><b>${escape(header)}</b><br>${escape(filters)}<br><br>` + canvases.map((canvas) => {
+    if (!canvases.length) throw Object.assign(new Error("No charts drawn"), { marinMessage: "The charts are not drawn yet. Try again in a moment." });
+    return [chartsHeader(), summaryEl.textContent, "", ...canvases.flatMap((canvas) => [window.marinChartTitle(canvas), summaryOf(canvas), ""])].join("\n").trim();
+  };
+  const chartsHtml = () => `<div><b>${escapeHtml(chartsHeader())}</b><br>${escapeHtml(summaryEl.textContent)}<br><br>` + drawnCanvases().map((canvas) => {
+    const title = window.marinChartTitle(canvas);
+    return `<b>${escapeHtml(title)}</b><br>${escapeHtml(summaryOf(canvas))}<br><img src="${window.marinChartImage(canvas).toDataURL("image/png")}" alt="${escapeHtml(title)}" width="${canvas.clientWidth}" height="${canvas.clientHeight}">`;
+  }).join("<br><br>") + "</div>";
+  let chartMode = false;
+  function showActions(on) {
+    chartMode = on;
+    if (!bar || !bar.marinPageOptions) return;
+    if (!on) { window.marinActions(bar, bar.marinPageOptions); return; }
+    const formats = { text: { label: "Charts", as: "text", make: chartsText }, html: chartsHtml };
+    const download = [];
+    drawnCanvases().forEach((canvas, index) => {
       const title = window.marinChartTitle(canvas);
-      return `<b>${escape(title)}</b><br>${escape(summaryOf(canvas))}<br><img src="${window.marinChartImage(canvas).toDataURL("image/png")}" alt="${escape(title)}" width="${canvas.clientWidth}" height="${canvas.clientHeight}">`;
-    }).join("<br><br>") + "</div>";
-    try {
-      if (!(await window.marinCopyRich(text, html))) throw new Error("The browser did not copy");
-      say("Copied charts to clipboard.");
-    } catch (error) {
-      console.error(error);
-      say("Could not copy.");
-    }
-  });
+      formats[`png-${index}`] = { label: `PNG, ${title}`, as: "png", fileName: `${document.title.split(" | ")[0]} - ${title} - ${dateText()}`,
+        make: () => new Promise((resolve) => window.marinChartImage(canvas).toBlob(resolve, "image/png")) };
+      download.push(`png-${index}`);
+    });
+    window.marinActions(bar, { for: null, copy: ["text"], download, formats });
+  }
+  // The page data may give the group its formats after this runs, and the charts are drawn later: show what is open again then.
+  document.addEventListener("DOMContentLoaded", () => showActions(chartMode), { once: true });
 
   // ---- selection: Copy and Download hold the selected projects, or everything showing when none are selected ------
   const pickedIn = (list) => list.filter((c) => selected.has(c.dataset.project));

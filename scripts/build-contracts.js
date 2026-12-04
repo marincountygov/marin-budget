@@ -62,7 +62,7 @@ const tool = `<h1 class="visually-hidden">Contracts</h1>` +
   `<button type="button" role="tab" aria-selected="true" data-view="contracts" class="tab-button">Contracts</button><button type="button" role="tab" aria-selected="false" data-view="vendors" class="tab-button">Vendors</button></div>` +
   `<button type="button" id="stats-toggle" class="tab-button" aria-pressed="false">Stats</button></div>` +
   `<div class="mm-results-summary"><p class="app-help-text" id="active-filters" data-filter-results tabindex="-1">Loading contracts&hellip;</p></div>` +
-  `<div class="action-toolbar" id="results-toolbar">${sortGroup}` + actions('vendors', null, false, [{ id: 'vendors', label: 'vendors' }, { id: 'contracts', label: 'contracts' }], null, true, '', '.search-results') + `</div>` +
+  `<div class="action-toolbar" id="results-toolbar">${sortGroup}` + actions('vendors', null, false, [{ id: 'vendors', label: 'vendors' }, { id: 'contracts', label: 'contracts' }], null, 'page', { expand: '.search-results' }) + `</div>` +
   `<script type="application/json" id="csv-vendors">[]</script><script type="application/json" id="csv-contracts">[]</script>` +
     `<ul class="search-results-list" id="contracts-results" aria-label="Contracts"></ul><ul class="search-results-list" id="vendors-results" aria-label="Vendors" hidden></ul>` +
   `<p id="more-row" hidden><button type="button" class="action-button" id="more-button" data-icon="chevron-down">Show more</button></p>` +

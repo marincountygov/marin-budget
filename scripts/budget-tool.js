@@ -12,7 +12,7 @@ const byTitle = (a, b) => bd.byName(String(a).replace(/^\d{3}\s+/, ''), String(b
 const { actions, chartActions } = require('./page-actions');
 const { filterColumn, choiceGroup } = require('./filter-column');
 const { money, num, kpi, millions, esc } = bd;
-const { fullscreenButton, statTablesIn } = require('./page-actions');
+const { statTablesIn } = require('./page-actions');
 
 const ROOT = path.join(__dirname, '..');
 const stampOf = (file) => crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, file))).digest('hex').slice(0, 8);
@@ -124,8 +124,8 @@ function toolHtml(cfg) {
     `${values(first).map((v) => { const m = lines.filter((l) => l.facets[first.name] === v); return `<tr data-value="${esc(v)}"><th scope="row">${esc(v)}</th>${num(m.length, String(m.length))}${num(sumK(cfg.defaultColumn, m), money(sumK(cfg.defaultColumn, m)))}</tr>`; }).join('')}</tbody></table></div></div>${cfg.statsExtra ? `<div id="stats-overview" data-whole-only>${cfg.statsExtra}</div>` : ''}</div>`;
   const toolbar = `<div class="action-toolbar"><div class="action-group" role="group" aria-label="Sort" id="sort-group">${tbtn('data-sort', 'book', 'Book order', ICONS.book, 'false')}${tbtn('data-sort', 'amount', 'Amount, high to low', ICONS.amount, 'false')}${tbtn('data-sort', 'name', 'Name, A to Z', ICONS.name, 'true')}</div>` +
     `<div class="action-group" role="group" aria-label="View" id="view-group">${tbtn('data-view', 'cards', 'Cards', ICONS.cards, 'true')}${tbtn('data-view', 'table', 'Table', ICONS.table, 'false')}</div>` +
-    `<div class="action-group chart-part" role="group" aria-label="Copy charts" hidden><button type="button" class="action-button" id="copy-charts-button" data-icon="copy" aria-label="Copy charts" title="Copy charts"></button></div>` +
-    `${actions(`budget-${cfg.id}`, '#line-cards', true, [{ id: 'table', label: cfg.noun.many }], null, true)}<div class="action-group chart-part" role="group" aria-label="Download charts" hidden><button type="button" class="action-button" id="download-all-png-button" data-icon="download" aria-label="Download all charts as PNG" title="Download all charts as PNG"></button></div><div class="action-group" role="group" aria-label="Fullscreen">${fullscreenButton('.search-results')}</div></div>`;
+    `` +
+    `${actions(`budget-${cfg.id}`, '#line-export', true, [{ id: 'table', label: cfg.noun.many }], null, 'page', { expand: '.search-results' })}</div>`;
   // Which year's amount the cards, stats and charts show: a choice of one, in the filter column with the other filters.
   // Compare: pick two to four lines and read them side by side, as charts and as a table. `cfg.compare` gives the rows
   // ({ label, kind: money | change | percent | fte, chart: { group: 'year' | 'latest', name } }), each line's numbers in

@@ -280,20 +280,24 @@
     return { text, html, markdown };
   }
 
-  // The CSV items read their rows from these two blocks (organization/page-data.js), so they hold the current filter.
+  // The CSV items read their rows from these two blocks (shared/page-data.js), so they are written before each is made.
   function refreshCsv() {
     $("csv-vendors").textContent = JSON.stringify([["Vendor", "Vendor id", "Contracts", "Contract value"], ...current.vendors.map((v) => [v.name, v.id, v.count, v.value])]);
     $("csv-contracts").textContent = JSON.stringify([["Contract", "Contract id", "Vendor", "Department", "Type", "Status", "Year", "Start", "End", "Value"], ...filtered.map((c) => [c.name, c.id, c.vendor, deptNames[c.dept] || c.dept, c.type || "", c.status, c.year, c.start || "", c.end || "", c.value])]);
   }
 
+  // The toolbar's group (<marin-actions context="results">): Copy and Download hold what is showing, as text, HTML and Markdown,
+  // from these; the page data adds the two CSVs. The shell draws the buttons and says what happened.
   function wireActions() {
-    const bar = document.querySelector(".doc-actions");
-    // The shell loads after this script on a fast connection; wire the menus once it is ready.
-    const wire = () => bar && window.marinFormatMenus && window.marinFormatMenus(bar, formats, { fileName: "vendors" });
-    if (window.marinFormatMenus) wire();
-    else document.addEventListener("marinos:shell-ready", wire, { once: true });
-    bar?.addEventListener("pointerdown", refreshCsv, true);
-    bar?.addEventListener("keydown", refreshCsv, true);
+    const group = document.querySelector('.search-results marin-actions[context="page"]');
+    if (!group) return;
+    const part = (name) => () => formats()[name];
+    group.marinAppFormats = { text: part("text"), html: part("html"), markdown: part("markdown") };
+    const wire = () => window.marinActions(group, { formats: { ...group.formats, ...group.marinAppFormats } });
+    if (window.marinActions) wire();
+    else document.addEventListener("DOMContentLoaded", wire, { once: true });
+    group.addEventListener("pointerdown", refreshCsv, true);
+    group.addEventListener("keydown", refreshCsv, true);
   }
 
   function refilter() {

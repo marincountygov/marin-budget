@@ -22,7 +22,7 @@ const path = require('path');
 const { toolHtml, toolScripts, filtersFor, stampOf } = require('./budget-tool');
 const { filterColumn } = require('./filter-column');
 const { shell, dataStrip, esc } = require('./budget-shell');
-const { jsonBlock, downloadMenu, copyMenu, fullscreenButton } = require('./page-actions');
+const { jsonBlock } = require('./page-actions');
 const { writeSection } = require('./data-sections');
 const L = require('./labels');
 
@@ -231,16 +231,15 @@ depts.forEach((d, i) => {
   const top = l.values.map((v, k) => ` data-v${k}="${v == null ? '' : v}"`).join('');
   const areaHref = `../?area=${encodeURIComponent(l.facets.area)}`;
   const body = `<div class="search-layout" id="department-page" data-dept="${esc(d.code)}">${filterColumn('department')}<div class="search-results">` +
-        `<h1 class="doc-title" id="department-title"><span data-label-name="${esc(l.title)}" data-label-code="${esc(d.code)}">${esc(l.title)}</span> <a class="code-link" href="../?department=${encodeURIComponent(l.title)}" data-code-kind="department" data-code="${esc(d.code)}" title="Filter by this code">(${esc(d.code)})</a></h1>` +
+        `<h1 class="doc-title" id="department-title"><span data-label-name="${esc(l.title)}" data-label-code="${esc(d.code)}">${esc(l.title)}</span> <a class="code-link" href="../?department=${encodeURIComponent(l.title)}" data-code-kind="department" data-code="${esc(d.code)}" title="Filter by this code">(${esc(d.code)})</a></h1><marin-actions context="page"></marin-actions>` +
     `<div id="department-top"${top}><dl class="capital-figures"><div data-fixed><dt>Service area</dt><dd><a href="${esc(areaHref)}">${esc(l.facets.area)}</a></dd></div></dl></div>` +
     `<div class="mm-results-summary"><p class="app-help-text" id="dept-showing" aria-live="polite"></p></div>` +
-    `<div id="dept-expandable"><div class="doc-actions dept-actions"><div class="action-group" role="group" aria-label="Layout" id="dept-layout">` +
+    `<div id="dept-expandable"><div class="action-toolbar dept-actions"><div class="action-group" role="group" aria-label="Layout" id="dept-layout">` +
     `<button type="button" class="action-button" id="dept-tab-summary" aria-pressed="true" aria-label="Summary" title="Summary">${LAYOUT_ICONS.summary}</button>` +
     `<button type="button" class="action-button" id="dept-tab-charts" aria-pressed="false" aria-label="Charts" title="Charts">${LAYOUT_ICONS.charts}</button>` +
     `<button type="button" class="action-button" id="dept-tab-table" aria-pressed="false" aria-label="All accounts" title="All accounts">${LAYOUT_ICONS.table}</button></div>` +
-    `<span id="dept-copy">${copyMenu('accounts', [['data-copy-selection="text"', 'Text'], ['data-copy-selection="csv"', 'CSV']])}</span>` +
-    `<button type="button" class="action-button" data-action="share" data-icon="link" aria-label="Copy link" title="Copy link"></button>` +
-    `${downloadMenu('accounts', [['data-accounts-format="csv"', 'CSV'], ['data-accounts-format="json"', 'JSON']])}${fullscreenButton('#dept-expandable')}<span class="doc-action-status" id="dept-status" role="status" aria-live="polite"></span></div>` +
+    // Copy holds the cells selected in a table, Download every account of the department (budget/department.js gives the formats).
+    `<marin-actions context="table" id="dept-actions" label="Actions for the accounts" expand="#dept-expandable"></marin-actions></div>` +
     `<div id="dept-panel-summary" class="drill-sections">${SECTION_VIEWS}</div>` +
     `<div id="dept-panel-charts" class="dept-charts" hidden data-lib="../../../vendor/chart.min.js"></div>` +
     `<div id="dept-panel-table" hidden><div class="accounts-scroll" role="region" tabindex="0" aria-label="All accounts of ${esc(l.title)}"><table class="accounts-table"><thead></thead><tbody></tbody></table></div></div></div>` +
