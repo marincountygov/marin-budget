@@ -11,7 +11,7 @@ project:
   test_sections: budget/, capital/, contracts/, reports/
 
 platform:
-  shell: 2.22.0
+  shell: 2.23.1
   template: manual
 
 deployment:
