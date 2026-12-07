@@ -231,15 +231,16 @@ depts.forEach((d, i) => {
   const top = l.values.map((v, k) => ` data-v${k}="${v == null ? '' : v}"`).join('');
   const areaHref = `../?area=${encodeURIComponent(l.facets.area)}`;
   const body = `<div class="search-layout" id="department-page" data-dept="${esc(d.code)}">${filterColumn('department')}<div class="search-results">` +
-        `<h1 class="doc-title" id="department-title"><span data-label-name="${esc(l.title)}" data-label-code="${esc(d.code)}">${esc(l.title)}</span> <a class="code-link" href="../?department=${encodeURIComponent(l.title)}" data-code-kind="department" data-code="${esc(d.code)}" title="Filter by this code">(${esc(d.code)})</a></h1><marin-actions context="page"></marin-actions>` +
+        `<h1 class="doc-title" id="department-title"><span data-label-name="${esc(l.title)}" data-label-code="${esc(d.code)}">${esc(l.title)}</span> <a class="code-link" href="../?department=${encodeURIComponent(l.title)}" data-code-kind="department" data-code="${esc(d.code)}" title="Filter by this code">(${esc(d.code)})</a></h1>` +
     `<div id="department-top"${top}><dl class="capital-figures"><div data-fixed><dt>Service area</dt><dd><a href="${esc(areaHref)}">${esc(l.facets.area)}</a></dd></div></dl></div>` +
     `<div class="mm-results-summary"><p class="app-help-text" id="dept-showing" aria-live="polite"></p></div>` +
     `<div id="dept-expandable"><div class="action-toolbar dept-actions"><div class="action-group" role="group" aria-label="Layout" id="dept-layout">` +
     `<button type="button" class="action-button" id="dept-tab-summary" aria-pressed="true" aria-label="Summary" title="Summary">${LAYOUT_ICONS.summary}</button>` +
     `<button type="button" class="action-button" id="dept-tab-charts" aria-pressed="false" aria-label="Charts" title="Charts">${LAYOUT_ICONS.charts}</button>` +
     `<button type="button" class="action-button" id="dept-tab-table" aria-pressed="false" aria-label="All accounts" title="All accounts">${LAYOUT_ICONS.table}</button></div>` +
-    // Copy holds the cells selected in a table, Download every account of the department (budget/department.js gives the formats).
-    `<marin-actions context="table" id="dept-actions" label="Actions for the accounts" expand="#dept-expandable"></marin-actions></div>` +
+    // The page's one group. Copy holds the cells selected in a table, Download every account of the department
+    // (budget/department.js gives the formats).
+    `<marin-actions context="page" id="dept-actions" actions="copy download share bookmark print expand" expand="#dept-expandable"></marin-actions></div>` +
     `<div id="dept-panel-summary" class="drill-sections">${SECTION_VIEWS}</div>` +
     `<div id="dept-panel-charts" class="dept-charts" hidden data-lib="../../../vendor/chart.min.js"></div>` +
     `<div id="dept-panel-table" hidden><div class="accounts-scroll" role="region" tabindex="0" aria-label="All accounts of ${esc(l.title)}"><table class="accounts-table"><thead></thead><tbody></tbody></table></div></div></div>` +
