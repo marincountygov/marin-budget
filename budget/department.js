@@ -308,7 +308,7 @@
       if (which === "table") buildAccounts();
       if (which === "charts") drawCharts();
     };
-    // The group above the tables (<marin-actions id="dept-actions">): Copy the cells selected in a table, as text or CSV;
+    // The page's group, above the tables (<marin-actions id="dept-actions">): Copy the cells selected in a table, as text or CSV;
     // Download every account of the department, as CSV or JSON. The shell draws the buttons and says what happened.
     const selection = (kind) => {
       const picked = activeCopy ? activeCopy() : null;

@@ -280,7 +280,7 @@
     $("csv-contracts").textContent = JSON.stringify([["Contract", "Contract id", "Vendor", "Department", "Type", "Status", "Year", "Start", "End", "Value"], ...filtered.map((c) => [c.name, c.id, c.vendor, deptNames[c.dept] || c.dept, c.type || "", c.status, c.year, c.start || "", c.end || "", c.value])]);
   }
 
-  // The toolbar's group (<marin-actions context="results">): Copy and Download hold what is showing, as text, HTML and Markdown,
+  // The toolbar's group (<marin-actions context="page">): Copy and Download hold what is showing, as text, HTML and Markdown,
   // from these; the page data adds the two CSVs. The shell draws the buttons and says what happened.
   function wireActions() {
     const group = document.querySelector('.search-results marin-actions[context="page"]');

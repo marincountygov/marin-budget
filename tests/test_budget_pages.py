@@ -267,10 +267,10 @@ class AccountingPageTests(unittest.TestCase):
         views = re.findall(r'<details class="drill" data-view="(\w+)"', page)
         self.assertEqual(views, ["structure", "funds", "objects", "functions"])
         self.assertEqual(re.findall(r'<details class="drill" data-view="\w+"(?: open)?><summary>([^<]+)</summary>', page), ["Divisions, programs and accounts", "Funds", "Categories", "Functions"])
-        # The page group is below the title; the accounts' group (Copy the selection, Download every account, Expand) is above the tables,
+        # One group of buttons, above the tables (Copy the selection, Download every account, Share, Bookmark, Print, Expand),
         # and the layouts are icon buttons named for what they show.
-        self.assertIn('</h1><marin-actions context="page"></marin-actions>', page)
-        self.assertIn('<marin-actions context="table" id="dept-actions" label="Actions for the accounts" expand="#dept-expandable"></marin-actions>', page)
+        self.assertEqual(page.count("<marin-actions"), 1)
+        self.assertIn('<marin-actions context="page" id="dept-actions" actions="copy download share bookmark print expand" expand="#dept-expandable"></marin-actions>', page)
         js = (ROOT / "budget/department.js").read_text(encoding="utf-8")
         self.assertIn('wanted === "charts"', js)
         self.assertIn('className: "code-link"', js)
